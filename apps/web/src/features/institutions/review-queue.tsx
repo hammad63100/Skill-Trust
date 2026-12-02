@@ -192,7 +192,8 @@ function ReviewCard({
       </p>
       {application.status === "APPROVED" && (
         <p>
-          Administrative approval recorded. Blockchain registration is pending.
+          Administrative approval recorded. See the blockchain registration
+          panel for the current on-chain status.
         </p>
       )}
       <details>

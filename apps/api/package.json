@@ -5,8 +5,10 @@
     "dev": "node --env-file-if-exists=../../.env -r ts-node/register src/main.ts",
     "build": "tsc",
     "start": "node --env-file-if-exists=../../.env dist/main.js",
+    "chain:worker": "node --env-file-if-exists=../../.env dist/chain-worker.js",
     "typecheck": "tsc --noEmit",
-    "test:phase2": "pnpm build && node --test test/phase2.test.mjs",
+    "test:phase2": "pnpm --filter @skill-trust/shared build && pnpm build && node --test test/phase2.test.mjs",
+    "test:phase3": "pnpm --filter @skill-trust/shared build && pnpm --filter @skill-trust/contracts build && pnpm build && node --test test/phase3.test.mjs",
     "bootstrap:admin": "node --env-file-if-exists=../../.env -r ts-node/register src/bootstrap-admin.ts"
   },
   "dependencies": {
@@ -16,10 +18,14 @@
     "@nestjs/throttler": "^6.4.0",
     "@nestjs/jwt": "^11.0.0",
     "@node-rs/argon2": "^2.0.2",
+    "@skill-trust/shared": "workspace:*",
     "class-validator": "^0.14.0",
     "class-transformer": "^0.5.1",
+    "ethers": "^6.15.0",
     "mongoose": "^9.0.0",
     "nodemailer": "^8.0.0",
+    "pdfkit": "^0.17.2",
+    "qrcode": "^1.5.4",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.2"
   },
@@ -27,6 +33,8 @@
     "@types/node": "^24.0.0",
     "@types/express": "^5.0.0",
     "@types/nodemailer": "^8.0.0",
+    "@types/pdfkit": "^0.17.3",
+    "@types/qrcode": "^1.5.5",
     "ts-node": "^10.9.2"
   }
 }

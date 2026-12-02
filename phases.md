@@ -47,6 +47,8 @@ Work serially through dependencies. A phase ends when its exit criteria pass, no
 
 ## Phase 3 — Blockchain core and credential issuance
 
+**Status:** Complete for the local MVP. Issuance and student delivery passed end-to-end against disposable Hardhat, MongoDB and SMTP services.
+
 **Outcome:** an authorized issuer creates a real confirmed credential that its student can view and download.
 
 | Task | Work | Depends on |

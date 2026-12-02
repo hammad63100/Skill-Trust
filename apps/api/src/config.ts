@@ -27,6 +27,13 @@ export function loadConfig() {
   ) {
     throw new Error("WEB_ORIGIN must be an HTTP(S) origin");
   }
+  const rpc = process.env.CHAIN_RPC_URL;
+  const manifest = process.env.CHAIN_DEPLOYMENT_MANIFEST;
+  if (Boolean(rpc) !== Boolean(manifest)) {
+    throw new Error(
+      "Configure both CHAIN_RPC_URL and CHAIN_DEPLOYMENT_MANIFEST.",
+    );
+  }
   return {
     port: positivePort("API_PORT", 3001),
     mongoUri,
@@ -34,7 +41,16 @@ export function loadConfig() {
     jwtKey: createHash("sha256").update(secret).digest(),
     smtpHost: process.env.SMTP_HOST ?? "127.0.0.1",
     smtpPort: positivePort("SMTP_PORT", 1025),
-    smtpFrom: process.env.SMTP_FROM ?? "Skill Trust <no-reply@skill-trust.test>",
+    smtpFrom:
+      process.env.SMTP_FROM ?? "Skill Trust <no-reply@skill-trust.test>",
+    chain:
+      rpc && manifest
+        ? {
+            rpc,
+            manifest,
+            worker: process.env.CHAIN_WORKER_ENABLED !== "false",
+          }
+        : undefined,
   };
 }
 

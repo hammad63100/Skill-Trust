@@ -356,7 +356,10 @@ export function CredentialTemplates({ token }: { token: string }) {
             </p>
           )}
           {template.chainSync === "PENDING" && (
-            <p>Blockchain registration pending.</p>
+            <p>
+              See the blockchain registration panel for the current on-chain
+              status.
+            </p>
           )}
           {template.status === "DRAFT" && (
             <button

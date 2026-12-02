@@ -177,7 +177,9 @@ export function IssuerRoster({ token }: { token: string }) {
             )}
           </p>
           {issuer.chainSync === "PENDING" && (
-            <p>Blockchain authorization pending.</p>
+            <p>
+              See the blockchain registration panel for confirmed permissions.
+            </p>
           )}
           {(issuer.state === "INVITED" || issuer.state === "ACCEPTED") && (
             <form
@@ -310,7 +312,10 @@ export function IssuerMemberships({ token }: { token: string }) {
             </p>
           )}
           {member.chainSync === "PENDING" && (
-            <p>Blockchain authorization pending.</p>
+            <p>
+              Issuance is available when both your permissions and a template
+              are confirmed on-chain.
+            </p>
           )}
           {member.state === "INVITED" && member.institutionApproved && (
             <>

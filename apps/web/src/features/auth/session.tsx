@@ -21,6 +21,12 @@ export function useSession() {
 }
 
 export async function api<T>(route: string, options?: RequestInit): Promise<T> {
+  const response = await apiResponse(route, options);
+  if (response.status === 204) return undefined as T;
+  return response.json() as Promise<T>;
+}
+
+export async function apiResponse(route: string, options?: RequestInit) {
   const origin = process.env.NEXT_PUBLIC_API_ORIGIN ?? "http://localhost:3001";
   let response: Response;
   try {
@@ -40,8 +46,7 @@ export async function api<T>(route: string, options?: RequestInit): Promise<T> {
         : (body?.error?.message ?? "The request could not be completed."),
     );
   }
-  if (response.status === 204) return undefined as T;
-  return response.json() as Promise<T>;
+  return response;
 }
 
 export function authorized(token: string, options?: RequestInit): RequestInit {

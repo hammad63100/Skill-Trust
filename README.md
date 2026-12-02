@@ -30,7 +30,7 @@ Approved institutions can create templates from their dashboard, choose a creden
 
 ## Student and employer workspaces
 
-Students can open **My credentials** and browse the public institution directory while credential issuance is in development. Employers can save private business information from their dashboard. The public **Institutions** page lists institutions that have passed administrative review and shows their name, type, country and website.
+Students can open **My credentials** to see and download their confirmed credentials. Employers can save private business information from their dashboard. The public **Institutions** page lists institutions that have passed administrative review and shows their name, type, country and website.
 
 ## Local setup
 
@@ -59,7 +59,7 @@ pnpm build
 pnpm --filter @skill-trust/shared test
 ```
 
-The build compiles the Solidity interfaces to ABIs and builds the shared TypeScript package. The shared tests cover credential hash vectors, transaction state transitions and deployment manifest validation. See the [blockchain integration specification](docs/blockchain-spec.md) for formats and configuration.
+The build compiles the registry contracts and generates their ABIs and bytecode. The shared tests cover credential hash vectors, transaction state transitions and deployment manifest validation. See the [blockchain integration specification](docs/blockchain-spec.md) for formats and configuration.
 
 Run the Phase 2 HTTP integration suite with a local MongoDB instance running:
 
@@ -69,9 +69,36 @@ pnpm --filter @skill-trust/api test:phase2
 
 The suite defaults to MongoDB on port 27017 and creates a temporary database with a unique name. Use `TEST_MONGODB_URI` to specify a different local port or replica set. The suite covers application review, concurrent decisions, issuer membership isolation and immutable template versions. It seeds verified test accounts and does not require an SMTP server.
 
+## Local blockchain and issuance
+
+Start a local Hardhat node in one terminal and deploy the contracts from a second:
+
+```powershell
+pnpm --filter @skill-trust/contracts node
+pnpm --filter @skill-trust/contracts deploy
+```
+
+Set `CHAIN_RPC_URL=http://127.0.0.1:8545` and `CHAIN_DEPLOYMENT_MANIFEST=packages/contracts/deployments/local.json` in `.env`, then start the web app and API with `pnpm dev`. The manifest path is relative to the repository root. If the disposable chain is reset, deploy to a new manifest path and point the API at it.
+
+1. Create a platform administrator, a verified institution applicant, an issuer account and a verified student. Select local chain **31337** in your wallet and use separate local test addresses for the platform, institution and issuer. The local deployer defaults to Hardhat account 0 as the platform and recovery wallet.
+2. The institution submits an application and links its wallet. The platform administrator approves the application, links the platform wallet, and signs **Register institution** in the blockchain panel.
+3. The institution invites an issuer. The issuer accepts in **Issuer workspace** and links a wallet. The institution approves a template version, then signs the issuer permission and template registration transactions.
+4. The issuer selects a confirmed template version, enters the verified student's email, previews the credential, and signs. The student sees the credential after the indexer confirms it. The worker generates a private PDF with a QR link and sends the notification through the configured SMTP server.
+
+The web QR target displays the credential ID. Public verification and the revocation workflow are Phase 4 features. For local development the API starts one MongoDB-backed indexer and delivery worker. To run it separately, set `CHAIN_WORKER_ENABLED=false` for the API, build the workspace, and run `pnpm --filter @skill-trust/api chain:worker`. Run one worker per deployment manifest. The signed credential payload and generated PDF are private in MongoDB for this MVP slice.
+
+Run the Solidity suite and the Phase 3 integration test:
+
+```powershell
+pnpm --filter @skill-trust/contracts test
+pnpm --filter @skill-trust/api test:phase3
+```
+
+The integration test requires a disposable local Hardhat node and MongoDB. It uses `TEST_CHAIN_RPC_URL` and `TEST_MONGODB_URI` to override the default local ports. It deploys fresh contracts, uses a separate database, and captures SMTP locally. The test mines and reorganizes the local chain, so use a test node reserved for this run.
+
 ## Implementation plan
 
-1. Finish Phase 1 account security with refresh sessions, revocation, password recovery, permission checks and wallet linking.
+1. Finish Phase 1 account security with refresh sessions, revocation and password recovery. Wallet ownership linking for blockchain actions is available.
 2. Build role dashboards, institution onboarding, issuer permissions and templates.
 3. Implement the registries, transaction reconciliation and credential issuance.
 4. Complete public verification, private sharing, revocation and Sepolia release checks.

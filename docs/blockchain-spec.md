@@ -1,6 +1,6 @@
 # Blockchain integration specification
 
-This specification defines the wire formats and interfaces for Phase 3. The Solidity files declare the registry APIs. The shared package validates the credential payload and deployment manifest and provides transaction state names.
+This specification defines the wire formats for Phase 3. Registry interfaces and implementations live in the contracts package. The shared package validates the credential payload and deployment manifest and provides transaction state names.
 
 ## Credential payload version 1
 
@@ -23,7 +23,7 @@ Validate the payload with `credentialPayloadV1`, canonicalize it with [RFC 8785]
 | Schema     | Register nonzero commitments at unique institution, schema and version keys. Require active institution administrator authority. Preserve existing registrations after later template approvals or institution suspension.                                                            |
 | Credential | Enforce active issuer authorization and a registered schema at issuance. Reject reused IDs and commitments. Record the issuer and block timestamp. Keep revocation irreversible and available to authorized administrators or the audited recovery role even when issuance is paused. |
 
-Start each Phase 3 implementation with its interface in `packages/contracts/contracts/interfaces`. Generate ABIs during the package build. Index the Solidity events and verify each event against the intended chain, contract, caller and arguments before updating application state.
+The interfaces live in `packages/contracts/contracts/interfaces`. The package build generates ABIs and bytecode from the implementations. The indexer verifies the destination, sender, calldata, event topic and canonical block before updating an intent.
 
 ## Transaction tracking
 
@@ -51,4 +51,8 @@ An observed reorg can move a previously confirmed, reverted or superseded intent
 
 See [Ethereum’s network documentation](https://ethereum.org/developers/docs/networks/) for Sepolia. Copy `packages/contracts/deployments/manifest.example.json` after deployment and fill in the three addresses and each deployment block. Set the selected network, chain ID and a positive confirmation count. Use a single confirmation for the local example. Set the testnet confirmation count as part of the deployment decision.
 
-Phase 3 will read `CHAIN_RPC_URL` and `CHAIN_DEPLOYMENT_MANIFEST` on the server, validate the manifest, and check that the provider reports the configured chain before sending or indexing transactions. It should also verify that bytecode exists at all registry addresses. The example manifest has empty values until actual deployment and fails runtime validation as written. Keep RPC credentials and signing keys out of committed manifests.
+The server reads `CHAIN_RPC_URL` and `CHAIN_DEPLOYMENT_MANIFEST`, validates the manifest, checks the provider chain and verifies that the three registry addresses have bytecode at the confirmed block. The example manifest has empty values until actual deployment and fails runtime validation as written. Keep RPC credentials and signing keys out of committed manifests.
+
+## Worker recovery
+
+The indexer stores a block number and block hash per deployment. On a mismatch it withdraws affected projections and replays from the first registry deployment block. Receipt observations and indexed event matches are stored separately from the private credential payload. MongoDB stores the delivery outbox and PDF artifacts so a process restart can resume work. SMTP delivery retries use a stable message ID. Operate one active indexer per manifest.

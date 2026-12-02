@@ -1,10 +1,17 @@
 {
   "name": "@skill-trust/contracts",
   "private": true,
+  "type": "module",
   "scripts": {
-    "build": "solcjs --abi -o dist contracts/interfaces/IIssuerRegistry.sol contracts/interfaces/ISchemaRegistry.sol contracts/interfaces/ICredentialRegistry.sol"
+    "build": "node scripts/compile.mjs",
+    "node": "hardhat node --network localNode",
+    "test": "pnpm build && node --test test/*.test.mjs",
+    "deploy": "pnpm build && node --env-file-if-exists=../../.env scripts/deploy.mjs"
   },
   "devDependencies": {
+    "@openzeppelin/contracts": "5.4.0",
+    "ethers": "^6.15.0",
+    "hardhat": "^3.0.0",
     "solc": "0.8.30"
   }
 }

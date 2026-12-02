@@ -8,6 +8,7 @@ import { ReviewQueue } from "../../features/institutions/review-queue";
 import { IssuerMemberships } from "../../features/institutions/issuers";
 import { StudentCredentialList } from "../../features/students/credential-list";
 import { EmployerProfile } from "../../features/employers/profile";
+import { BlockchainWorkspace } from "../../features/chain/workspace";
 
 type Profile = {
   name: string;
@@ -114,8 +115,17 @@ function Workspace({ token, signOut }: { token: string; signOut: () => void }) {
       {profile?.accountType === "platform_admin" && (
         <ReviewQueue token={token} />
       )}
+      {!isIssuerWorkspace &&
+        (profile?.accountType === "platform_admin" ||
+          profile?.accountType === "institution") && (
+          <BlockchainWorkspace
+            key="governance"
+            token={token}
+            mode="governance"
+          />
+        )}
       {!isIssuerWorkspace && profile?.accountType === "student" && (
-        <StudentCredentialList />
+        <StudentCredentialList token={token} />
       )}
       {!isIssuerWorkspace && profile?.accountType === "employer" && (
         <EmployerProfile token={token} email={profile.email} />
@@ -123,7 +133,10 @@ function Workspace({ token, signOut }: { token: string; signOut: () => void }) {
       {isIssuerWorkspace &&
         profile &&
         profile.accountType !== "platform_admin" && (
-          <IssuerMemberships token={token} />
+          <>
+            <IssuerMemberships token={token} />
+            <BlockchainWorkspace key="issuance" token={token} mode="issuance" />
+          </>
         )}
     </main>
   );

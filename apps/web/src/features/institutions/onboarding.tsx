@@ -104,8 +104,8 @@ export function InstitutionOnboarding({ token }: { token: string }) {
           {application.decisionReason && <p>{application.decisionReason}</p>}
           {application.status === "APPROVED" && (
             <p>
-              Administrative approval recorded. Blockchain registration is
-              pending.
+              Administrative approval recorded. See the blockchain registration
+              panel for the current on-chain status.
             </p>
           )}
           <button className="text-action" type="button" onClick={reload}>

@@ -18,6 +18,20 @@ import { connect, type ConnectOptions } from "mongoose";
 import { Account } from "./accounts";
 import { AuthController } from "./auth";
 import { CONFIG, type AppConfig } from "./config";
+import { ChainCredentialsController } from "./chain/credentials";
+import { GovernanceController } from "./chain/governance";
+import {
+  Certificate,
+  ChainCheckpoint,
+  ChainIntent,
+  ChainReference,
+  WalletChallenge,
+  WalletLink,
+} from "./chain/records";
+import { ChainService } from "./chain/service";
+import { ChainTransactionsController } from "./chain/transactions";
+import { ChainWalletController } from "./chain/wallet";
+import { ChainWorker } from "./chain/worker";
 import { EmployerProfile, EmployerProfileController } from "./employers";
 import {
   ApplicationReviewController,
@@ -97,10 +111,16 @@ export async function createApp(
       IssuerMembershipController,
       CredentialTemplatesController,
       EmployerProfileController,
+      ChainCredentialsController,
+      GovernanceController,
+      ChainTransactionsController,
+      ChainWalletController,
     ],
     providers: [
       { provide: CONFIG, useValue: config },
       { provide: APP_GUARD, useClass: ThrottlerGuard },
+      ChainService,
+      ChainWorker,
     ],
   })
   class AppModule {}
@@ -115,6 +135,12 @@ export async function createApp(
     IssuerMembership.init(),
     CredentialTemplate.init(),
     EmployerProfile.init(),
+    ChainReference.init(),
+    WalletLink.init(),
+    WalletChallenge.init(),
+    ChainIntent.init(),
+    ChainCheckpoint.init(),
+    Certificate.init(),
   ]);
   const app = await NestFactory.create(AppModule);
   app.enableCors({ origin: config.origin });

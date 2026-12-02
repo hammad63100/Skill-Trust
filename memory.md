@@ -2,7 +2,7 @@
 
 Last updated: 2026-12-02
 
-Current phase: Phase 2 complete. Phase 3 is next. Phase 1 account security work remains open.
+Current phase: Phase 3 complete for the local MVP. Phase 4 is next. Phase 1 session and account recovery work remains open.
 
 Publishing workflow: Use descriptive commit messages and push completed, verified tasks to the project's GitHub repository.
 
@@ -24,9 +24,11 @@ Completed:
 - Implemented P2-05 student credential-list empty state, private employer profiles and the public institution directory. API compilation, the web build, lint and HTTP smoke checks with stubbed MongoDB queries passed.
 - Implemented P2-06 credential payload validation and canonical hashing, independently generated hash vectors, registry interfaces, transaction state transitions and deployment manifest validation. Shared package tests, Solidity ABI compilation and lint passed.
 - Completed P2-07. All four HTTP integration tests passed against disposable local MongoDB, covering application transitions, concurrent decisions, institution isolation, issuer memberships, template versions, employer profiles and directory privacy.
+- Completed P3-01 through P3-08. Added registry contracts and tests, deployment manifests, wallet ownership proof, confirmed governance actions, idempotent issuance, event indexing and replay, and student details, PDF/QR and email delivery.
+- Verified a complete local issuance against Hardhat, MongoDB and an SMTP test server. Tested a replaced transaction without the replacement hash being reported, RPC outage, worker restart, chain reorganization, a reverted issuance and private certificate access.
 
 Currently working on: None.
 
-Next action: Begin P3-01 implementing the registry contracts and their authorization, pause and revocation rules. Wallet linking, refresh rotation, server-side logout and password recovery remain open from Phase 1.
+Next action: Begin P4-01 public verification. Refresh rotation, server-side logout, unlink/relink recovery and password recovery remain open from Phase 1.
 
-Blockers / unresolved decisions: Registration email delivery and the administrator bootstrap command still need a live check. Chain authorization and issuance are Phase 3 work.
+Blockers / unresolved decisions: Registration email delivery and the administrator bootstrap command still need a live check. Sepolia deployment, public verification and the user-facing revocation workflow are Phase 4 work.
