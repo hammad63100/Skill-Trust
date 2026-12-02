@@ -1,8 +1,36 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import test from "node:test";
+import { URL } from "node:url";
 import { BrowserProvider, id, ZeroHash } from "ethers";
 import { network } from "hardhat";
+import solc from "solc";
 import { deployRegistries } from "../scripts/registries.mjs";
+
+test("the explorer source bundle reproduces the deployment bytecode", () => {
+  const bundle = readFileSync(
+    new URL("../dist/verification-input.json", import.meta.url),
+    "utf8",
+  );
+  const output = JSON.parse(solc.compile(bundle));
+  assert.deepEqual(
+    (output.errors ?? []).filter((entry) => entry.severity === "error"),
+    [],
+  );
+  for (const name of [
+    "IssuerRegistry",
+    "SchemaRegistry",
+    "CredentialRegistry",
+  ]) {
+    const artifact = JSON.parse(
+      readFileSync(new URL(`../dist/${name}.json`, import.meta.url), "utf8"),
+    );
+    assert.equal(
+      `0x${output.contracts[`contracts/${name}.sol`][name].evm.bytecode.object}`,
+      artifact.bytecode,
+    );
+  }
+});
 
 test("registry roles, duplicate protection, schema versions and revocation", async (t) => {
   const connection = await network.connect("localNode");

@@ -68,6 +68,8 @@ Work serially through dependencies. A phase ends when its exit criteria pass, no
 
 ## Phase 4 — Verification, revocation, sharing and release
 
+**Status:** P4-01 through P4-06 verified locally. Release packaging and the synthetic demo are ready. P4-07 and hosted P4-08 are pending a configured Sepolia and hosting environment. See the [release evidence](docs/release-evidence.md).
+
 **Outcome:** a complete publicly verifiable testnet MVP with privacy controls and recovery documentation.
 
 | Task | Work | Depends on |

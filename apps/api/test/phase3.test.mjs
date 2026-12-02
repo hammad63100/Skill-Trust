@@ -634,12 +634,27 @@ test(
       requestId: randomUUID(),
     };
     await call(404, "POST", "/chain/revocations", issuer, revoke);
+    await call(200, "PATCH", review, actor, {
+      status: "SUSPENDED",
+      reason: "Synthetic suspension check",
+    });
+    await govern("SUSPEND", actor, adminWallet);
+    const historical = await call(200, "GET", verification);
+    assert.equal(historical.status, "VALID");
+    assert.equal(historical.institutionActive, false);
     const revocation = await call(
       201,
       "POST",
       "/chain/revocations",
       institution,
       revoke,
+    );
+    const duplicatePreview = await call(
+      201,
+      "POST",
+      "/chain/revocations",
+      institution,
+      { ...revoke, requestId: randomUUID() },
     );
     const revoked = await institutionWallet.sendTransaction({
       to: revocation.transaction.to,
@@ -650,6 +665,14 @@ test(
     await mine();
     assert.equal((await call(200, "GET", verification)).status, "REVOKED");
     assert.ok(mail.includes("A credential was revoked in Skill Trust"));
+    assert.equal(
+      (mail.match(/A credential was revoked in Skill Trust/g) ?? []).length,
+      1,
+    );
+    assert.notEqual(
+      (await ChainIntent.findById(duplicatePreview.id)).state,
+      "CONFIRMED",
+    );
     assert.equal(
       (await call(201, "POST", reports, employer, { credentialId: target }))
         .snapshot.status,

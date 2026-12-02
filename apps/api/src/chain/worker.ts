@@ -5,13 +5,14 @@ import {
   OnModuleInit,
 } from "@nestjs/common";
 import { randomUUID } from "node:crypto";
-import { createTransport } from "nodemailer";
 import PDFDocument from "pdfkit";
 import QRCode from "qrcode";
 import { Account } from "../accounts";
 import { CONFIG, type AppConfig } from "../config";
 import { InstitutionApplication } from "../institutions";
+import { mailTransport } from "../mail";
 import { readPayload } from "./credentials";
+import { credentialAbi } from "./abi";
 import {
   Certificate,
   ChainCheckpoint,
@@ -84,13 +85,7 @@ export class ChainWorker implements OnModuleInit, OnModuleDestroy {
     private readonly service: ChainService,
     @Inject(CONFIG) private readonly config: AppConfig,
   ) {
-    this.mail = createTransport({
-      host: config.smtpHost,
-      port: config.smtpPort,
-      secure: config.smtpPort === 465,
-      connectionTimeout: 3000,
-      socketTimeout: 5000,
-    });
+    this.mail = mailTransport(config, 3000);
   }
 
   onModuleInit() {
@@ -173,24 +168,47 @@ export class ChainWorker implements OnModuleInit, OnModuleDestroy {
         )
           continue;
         const callKey = transactionKey(tx.from, tx.to, tx.data);
-        await ChainIntent.updateMany(
-          {
-            network: key,
-            callKey,
-            eventTopic: log.topics[0],
-            firstPossibleBlock: { $lte: log.blockNumber },
-            state: { $in: reconcilableStates },
+        const filter = {
+          network: key,
+          callKey,
+          eventTopic: log.topics[0],
+          firstPossibleBlock: { $lte: log.blockNumber },
+          state: { $in: reconcilableStates },
+        };
+        const update = {
+          $set: {
+            state: "CONFIRMED",
+            transactionHash: tx.hash,
+            nonce: tx.nonce,
+            confirmedBlock: log.blockNumber,
+            blockHash: log.blockHash,
           },
-          {
-            $set: {
-              state: "CONFIRMED",
+        };
+        if (
+          log.topics[0] ===
+          credentialAbi.getEvent("CredentialRevoked")?.topicHash
+        ) {
+          // Several previews can describe the same wallet call. A revocation produces one audit entry and notification.
+          if (
+            await ChainIntent.exists({
+              network: key,
+              callKey,
               transactionHash: tx.hash,
-              nonce: tx.nonce,
-              confirmedBlock: log.blockNumber,
-              blockHash: log.blockHash,
-            },
-          },
-        );
+              state: "CONFIRMED",
+            })
+          )
+            continue;
+          const reported = await ChainIntent.findOneAndUpdate(
+            { ...filter, candidateHash: tx.hash },
+            update,
+          );
+          if (!reported)
+            await ChainIntent.findOneAndUpdate(filter, update, {
+              sort: { _id: 1 },
+            });
+        } else {
+          await ChainIntent.updateMany(filter, update);
+        }
       }
       await ChainCheckpoint.updateOne(
         { network: key },

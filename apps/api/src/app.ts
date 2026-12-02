@@ -8,13 +8,14 @@ import {
   Get,
   HttpException,
   Module,
+  ServiceUnavailableException,
   ValidationPipe,
 } from "@nestjs/common";
 import { APP_GUARD, NestFactory } from "@nestjs/core";
 import { JwtModule } from "@nestjs/jwt";
 import { ThrottlerGuard, ThrottlerModule } from "@nestjs/throttler";
 import type { Response } from "express";
-import { connect, type ConnectOptions } from "mongoose";
+import { connect, connection, type ConnectOptions } from "mongoose";
 import { Account } from "./accounts";
 import { AuthController } from "./auth";
 import { CONFIG, type AppConfig } from "./config";
@@ -65,6 +66,8 @@ import { CredentialTemplate, CredentialTemplatesController } from "./templates";
 class HealthController {
   @Get()
   health() {
+    if (connection.readyState !== 1)
+      throw new ServiceUnavailableException("The database is unavailable.");
     return { status: "ok" };
   }
 }
@@ -169,6 +172,8 @@ export async function createApp(
     OperationalEvent.init(),
   ]);
   const app = await NestFactory.create(AppModule);
+  if (config.trustProxy)
+    app.getHttpAdapter().getInstance().set("trust proxy", config.trustProxy);
   app.use(observeHttp(config.auditRetentionDays ?? 30));
   app.enableCors({ origin: config.origin });
   app.setGlobalPrefix("api/v1");

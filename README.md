@@ -85,7 +85,7 @@ Set `CHAIN_RPC_URL=http://127.0.0.1:8545` and `CHAIN_DEPLOYMENT_MANIFEST=package
 3. The institution invites an issuer. The issuer accepts in **Issuer workspace** and links a wallet. The institution approves a template version, then signs the issuer permission and template registration transactions.
 4. The issuer selects a confirmed template version, enters the verified student's email, previews the credential, and signs. The student sees the credential after the indexer confirms it. The worker generates a private PDF with a QR link and sends the notification through the configured SMTP server.
 
-The web QR target displays the credential ID. Public verification and the revocation workflow are Phase 4 features. For local development the API starts one MongoDB-backed indexer and delivery worker. To run it separately, set `CHAIN_WORKER_ENABLED=false` for the API, build the workspace, and run `pnpm --filter @skill-trust/api chain:worker`. Run one worker per deployment manifest. The signed credential payload and generated PDF are private in MongoDB for this MVP slice.
+The web QR target verifies the credential against confirmed registry state. Students can create or revoke private links, eligible administrators and issuers can revoke credentials, and employers can generate timestamped verification reports. For local development the API starts one MongoDB-backed indexer and delivery worker. To run it separately, set `CHAIN_WORKER_ENABLED=false` for the API, build the workspace, and run `pnpm --filter @skill-trust/api chain:worker`. Run one worker per deployment manifest. The credential payload and generated PDF are private in MongoDB.
 
 Run the Solidity suite and the Phase 3 integration test:
 
@@ -94,7 +94,11 @@ pnpm --filter @skill-trust/contracts test
 pnpm --filter @skill-trust/api test:phase3
 ```
 
-The integration test requires a disposable local Hardhat node and MongoDB. It uses `TEST_CHAIN_RPC_URL` and `TEST_MONGODB_URI` to override the default local ports. It deploys fresh contracts, uses a separate database, and captures SMTP locally. The test mines and reorganizes the local chain, so use a test node reserved for this run.
+The lifecycle integration test also covers Phase 4 verification, private consent, reports and revocation. It requires a disposable local Hardhat node and MongoDB. It uses `TEST_CHAIN_RPC_URL` and `TEST_MONGODB_URI` to override the default local ports. It deploys fresh contracts, uses a separate database, and captures SMTP locally. The test mines and reorganizes the local chain, so use a test node reserved for this run.
+
+Run `pnpm --filter @skill-trust/web test:release` after building the web app to check mobile and desktop accessibility and core browser flows. The browser test uses installed Chrome by default. Set `TEST_BROWSER_CHANNEL=msedge` to use Edge.
+
+For a local walkthrough, use the [synthetic demo accounts](docs/demo.md). For hosted deployment, source verification, smoke checks and recovery, see the [release runbook](docs/release-runbook.md).
 
 ## Implementation plan
 

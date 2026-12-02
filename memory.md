@@ -2,7 +2,7 @@
 
 Last updated: 2026-12-02
 
-Current phase: Phase 3 complete for the local MVP. Phase 4 is next. Phase 1 session and account recovery work remains open.
+Current phase: Phase 4 application work verified locally. Hosted Sepolia release and sign-off remain open.
 
 Publishing workflow: Use descriptive commit messages and push completed, verified tasks to the project's GitHub repository.
 
@@ -26,9 +26,11 @@ Completed:
 - Completed P2-07. All four HTTP integration tests passed against disposable local MongoDB, covering application transitions, concurrent decisions, institution isolation, issuer memberships, template versions, employer profiles and directory privacy.
 - Completed P3-01 through P3-08. Added registry contracts and tests, deployment manifests, wallet ownership proof, confirmed governance actions, idempotent issuance, event indexing and replay, and student details, PDF/QR and email delivery.
 - Verified a complete local issuance against Hardhat, MongoDB and an SMTP test server. Tested a replaced transaction without the replacement hash being reported, RPC outage, worker restart, chain reorganization, a reverted issuance and private certificate access.
+- Implemented P4-01 through P4-06: public verification, scoped expiring consent, wallet revocation and notification, employer PDF reports, and admin operations and audit views. Live lifecycle and mobile/desktop browser checks passed.
+- Prepared the hosted release package, explorer source input, runtime-bytecode verification, synthetic demo accounts, smoke script and backup/restore runbook. Local deployment verification, demo seeding and smoke checks passed.
 
 Currently working on: None.
 
-Next action: Begin P4-01 public verification. Refresh rotation, server-side logout, unlink/relink recovery and password recovery remain open from Phase 1.
+Next action: Complete P4-07 and hosted P4-08 using a funded Sepolia deployer, hosted service configuration and the release runbook. Refresh rotation, server-side logout, unlink/relink recovery and password recovery remain open from Phase 1.
 
-Blockers / unresolved decisions: Registration email delivery and the administrator bootstrap command still need a live check. Sepolia deployment, public verification and the user-facing revocation workflow are Phase 4 work.
+Blockers / unresolved decisions: No configured Sepolia RPC, funded deployer, platform/recovery wallets or hosted environment was available. Explorer verification, hosted SMTP, and the hosted backup/restore drill are pending.

@@ -1,0 +1,51 @@
+x-backend: &backend
+  build:
+    context: ..
+    dockerfile: infra/Dockerfile
+    target: backend
+  env_file:
+    - ../.env.release
+  volumes:
+    - type: bind
+      source: ${CHAIN_MANIFEST_HOST_PATH:?Set the manifest path}
+      target: /run/skill-trust/deployment.json
+      read_only: true
+      bind:
+        create_host_path: false
+  restart: unless-stopped
+
+services:
+  api:
+    <<: *backend
+    environment:
+      API_BIND_HOST: 0.0.0.0
+      CHAIN_DEPLOYMENT_MANIFEST: /run/skill-trust/deployment.json
+      CHAIN_WORKER_ENABLED: "false"
+    ports:
+      - "127.0.0.1:3001:3001"
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:3001/api/v1/health').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))",
+        ]
+      interval: 15s
+      timeout: 4s
+      retries: 3
+  worker:
+    <<: *backend
+    command: ["node", "dist/chain-worker.js"]
+    environment:
+      CHAIN_DEPLOYMENT_MANIFEST: /run/skill-trust/deployment.json
+  web:
+    build:
+      context: ..
+      dockerfile: infra/Dockerfile
+      target: web
+      args:
+        NEXT_PUBLIC_API_ORIGIN: ${NEXT_PUBLIC_API_ORIGIN:?Set the public API origin}
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3000:3000"

@@ -5,7 +5,7 @@ import { loadConfig } from "./config";
 async function bootstrap() {
   const config = loadConfig();
   const app = await createApp(config);
-  await app.listen(config.port, "127.0.0.1");
+  await app.listen(config.port, config.bindHost);
 }
 
 bootstrap().catch(async (error: unknown) => {

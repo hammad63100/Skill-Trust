@@ -6,7 +6,8 @@
     "build": "node scripts/compile.mjs",
     "node": "hardhat node --network localNode",
     "test": "pnpm build && node --test test/*.test.mjs",
-    "deploy": "pnpm build && node --env-file-if-exists=../../.env scripts/deploy.mjs"
+    "deploy": "pnpm build && node --env-file-if-exists=../../.env scripts/deploy.mjs",
+    "verify:deployment": "pnpm build && node --env-file-if-exists=../../.env scripts/verify-deployment.mjs"
   },
   "devDependencies": {
     "@openzeppelin/contracts": "5.4.0",

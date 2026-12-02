@@ -9,7 +9,8 @@
     "typecheck": "tsc --noEmit",
     "test:phase2": "pnpm --filter @skill-trust/shared build && pnpm build && node --test test/phase2.test.mjs",
     "test:phase3": "pnpm --filter @skill-trust/shared build && pnpm --filter @skill-trust/contracts build && pnpm build && node --test test/phase3.test.mjs",
-    "bootstrap:admin": "node --env-file-if-exists=../../.env -r ts-node/register src/bootstrap-admin.ts"
+    "bootstrap:admin": "node --env-file-if-exists=../../.env -r ts-node/register src/bootstrap-admin.ts",
+    "seed:demo": "node --env-file-if-exists=../../.env -r ts-node/register src/seed-demo.ts"
   },
   "dependencies": {
     "@nestjs/common": "^11.1.0",

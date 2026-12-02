@@ -15,7 +15,6 @@ import {
 import { JwtService } from "@nestjs/jwt";
 import { verify } from "@node-rs/argon2";
 import { createHash, randomBytes } from "node:crypto";
-import { createTransport } from "nodemailer";
 import { authenticatedAccount, jwtScope } from "./account-access";
 import {
   Account,
@@ -25,6 +24,7 @@ import {
 } from "./accounts";
 import { CONFIG, type AppConfig } from "./config";
 import { hashPassword } from "./password";
+import { mailTransport } from "./mail";
 
 const tokenHash = (value: string) =>
   createHash("sha256").update(value).digest("hex");
@@ -40,13 +40,7 @@ export class AuthController {
     private readonly jwt: JwtService,
     @Inject(CONFIG) private readonly config: AppConfig,
   ) {
-    this.mail = createTransport({
-      host: config.smtpHost,
-      port: config.smtpPort,
-      secure: config.smtpPort === 465,
-      connectionTimeout: 5000,
-      socketTimeout: 10000,
-    });
+    this.mail = mailTransport(config, 5000);
   }
 
   @Post("register")
