@@ -1,0 +1,36 @@
+# SkillChain
+
+SkillChain is a credential issuance and verification platform. The first implementation slice covers account registration, email verification, sign-in and a protected workspace preview.
+
+## Local setup
+
+Use Node.js 24.15 or later, pnpm 10.24, MongoDB and an SMTP server. The Compose file provides MongoDB and Mailpit for local development. You can also point the configuration at existing services.
+
+```powershell
+pnpm install
+Copy-Item .env.example .env
+node -p "require('node:crypto').randomBytes(32).toString('hex')"
+docker compose -f infra/compose.yaml up -d --wait
+pnpm dev
+```
+
+Before running `pnpm dev`, replace the `JWT_SECRET` placeholder in `.env` with the generated value. Open the web app at http://localhost:3000 and register. Open Mailpit at http://localhost:8025, follow the verification link, then sign in. The API health endpoint is http://localhost:3001/api/v1/health. Run commands from the repository root.
+
+The current workspace uses a 15-minute access token held in browser memory. Reloading the page requires a fresh sign-in. Sign-out currently clears the browser token. Refresh rotation and server-side session revocation are upcoming Phase 1 work.
+
+## Checks
+
+```powershell
+pnpm lint
+pnpm typecheck
+pnpm build
+```
+
+## Implementation plan
+
+1. Finish Phase 1 account security with refresh sessions, revocation, password recovery, permission checks and wallet linking.
+2. Build role dashboards, institution onboarding, issuer permissions and templates.
+3. Implement the registries, transaction reconciliation and credential issuance.
+4. Complete public verification, private sharing, revocation and Sepolia release checks.
+
+See [phases.md](phases.md) for task IDs and completion criteria and [memory.md](memory.md) for current progress.
