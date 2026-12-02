@@ -13,9 +13,10 @@ import {
   UnauthorizedException,
 } from "@nestjs/common";
 import { JwtService } from "@nestjs/jwt";
-import { Algorithm, hash, verify } from "@node-rs/argon2";
+import { verify } from "@node-rs/argon2";
 import { createHash, randomBytes } from "node:crypto";
 import { createTransport } from "nodemailer";
+import { authenticatedAccount, jwtScope } from "./account-access";
 import {
   Account,
   LoginInput,
@@ -23,23 +24,17 @@ import {
   VerificationInput,
 } from "./accounts";
 import { CONFIG, type AppConfig } from "./config";
+import { hashPassword } from "./password";
 
 const tokenHash = (value: string) =>
   createHash("sha256").update(value).digest("hex");
-const passwordOptions = {
-  algorithm: Algorithm.Argon2id,
-  memoryCost: 19456,
-  timeCost: 2,
-  parallelism: 1,
-};
-const jwtScope = { issuer: "skillchain", audience: "skillchain-web" };
 const invalidLogin = () =>
   new UnauthorizedException("Email or password is incorrect.");
 
 @Controller("auth")
 export class AuthController {
   private readonly mail;
-  private readonly unavailablePassword = hash(randomBytes(32), passwordOptions);
+  private readonly unavailablePassword = hashPassword(randomBytes(32));
 
   constructor(
     private readonly jwt: JwtService,
@@ -58,7 +53,7 @@ export class AuthController {
   @HttpCode(202)
   async register(@Body() input: RegistrationInput) {
     const email = input.email.toLowerCase();
-    const passwordHash = await hash(input.password, passwordOptions);
+    const passwordHash = await hashPassword(input.password);
     let account = await Account.findOne({ email });
     if (!account) {
       try {
@@ -152,26 +147,7 @@ export class AuthController {
   @Get("me")
   @Header("Cache-Control", "no-store")
   async me(@Headers("authorization") authorization?: string) {
-    const match = /^Bearer (\S+)$/.exec(authorization ?? "");
-    if (!match) throw new UnauthorizedException("Sign in to continue.");
-    let subject: unknown;
-    try {
-      const claims = await this.jwt.verifyAsync(match[1], {
-        ...jwtScope,
-        algorithms: ["HS256"],
-      });
-      subject = claims.sub;
-    } catch {
-      throw new UnauthorizedException("Your session expired. Sign in again.");
-    }
-    if (typeof subject !== "string" || !/^[0-9a-f]{24}$/i.test(subject))
-      throw new UnauthorizedException();
-    const account = await Account.findOne({
-      _id: subject,
-      emailVerified: true,
-      suspended: false,
-    });
-    if (!account) throw new UnauthorizedException();
+    const account = await authenticatedAccount(this.jwt, authorization);
     return {
       name: account.name,
       email: account.email,

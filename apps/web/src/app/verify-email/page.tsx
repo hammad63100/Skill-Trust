@@ -19,7 +19,7 @@ export default function VerifyEmailPage() {
     setState("pending");
     setError("");
     try {
-      await api<void>("verify-email", post({ token }));
+      await api<void>("auth/verify-email", post({ token }));
       window.history.replaceState(null, "", window.location.pathname);
       setState("done");
     } catch (failure) {

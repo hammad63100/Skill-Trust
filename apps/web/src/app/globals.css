@@ -116,7 +116,8 @@ label {
   font-weight: 600;
 }
 input,
-select {
+select,
+textarea {
   border: 1px solid #64748b;
   border-radius: 0.5rem;
   min-height: 44px;
@@ -124,6 +125,114 @@ select {
   width: 100%;
   font-size: 1rem;
   font-weight: 400;
+}
+
+.workspace {
+  max-width: 1080px;
+  margin: auto;
+  padding: clamp(2rem, 6vw, 4rem) 1rem;
+}
+.workspace-heading {
+  display: flex;
+  align-items: start;
+  flex-wrap: wrap;
+  gap: 1rem;
+  justify-content: space-between;
+  margin-bottom: 2rem;
+}
+.workspace-heading h1 {
+  margin-bottom: 0.45rem;
+}
+.workspace-heading p {
+  overflow-wrap: anywhere;
+}
+.workspace-card {
+  background: white;
+  border: 1px solid #cbd5e1;
+  border-radius: 0.75rem;
+  padding: clamp(1rem, 4vw, 1.75rem);
+}
+.workspace-card h2 {
+  color: var(--ink);
+  font-size: 1.375rem;
+  font-weight: 650;
+  margin-bottom: 0.75rem;
+}
+.application-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+.application-wide {
+  grid-column: 1 / -1;
+}
+.application-status {
+  display: inline-block;
+  color: #92400e;
+  background: #fffbeb;
+  border-radius: 0.35rem;
+  padding: 0.2rem 0.55rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  margin-bottom: 0.5rem;
+}
+.text-action {
+  color: var(--blue);
+  text-decoration: underline;
+  min-height: 44px;
+  cursor: pointer;
+}
+.review-card {
+  border: 1px solid #cbd5e1;
+  border-radius: 0.75rem;
+  margin-top: 1rem;
+  padding: 1rem;
+  overflow-wrap: anywhere;
+}
+.review-card h3 {
+  color: var(--ink);
+  font-size: 1.125rem;
+  font-weight: 650;
+}
+.review-card details {
+  margin: 0.75rem 0;
+}
+.review-card summary {
+  cursor: pointer;
+  color: var(--blue);
+}
+.review-card dl,
+.review-card ol {
+  margin: 0.75rem 0;
+}
+.review-card dt {
+  font-weight: 600;
+}
+.review-card dd {
+  margin-bottom: 0.45rem;
+}
+.review-card ol {
+  padding-left: 1.25rem;
+  list-style: decimal;
+}
+.review-form {
+  display: grid;
+  gap: 0.75rem;
+  max-width: 32rem;
+  margin-top: 1rem;
+}
+.review-form button {
+  justify-self: start;
+}
+.review-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+@media (max-width: 640px) {
+  .application-form {
+    grid-template-columns: 1fr;
+  }
 }
 .button {
   display: inline-grid;

@@ -20,11 +20,14 @@ export function AuthForm({ registration = false }: { registration?: boolean }) {
     setMessage("");
     try {
       if (registration) {
-        const result = await api<{ message: string }>("register", post(fields));
+        const result = await api<{ message: string }>(
+          "auth/register",
+          post(fields),
+        );
         setMessage(result.message);
       } else {
         const result = await api<{ accessToken: string }>(
-          "login",
+          "auth/login",
           post(fields),
         );
         setToken(result.accessToken);

@@ -2,7 +2,9 @@
 
 Last updated: 2026-12-02
 
-Current phase: Phase 1 — Foundation, login and account security
+Current phase: Phase 2 — Dashboards and institution setup. Phase 1 account security work remains open.
+
+Publishing workflow: Commit and push completed, verified tasks to the project's GitHub repository.
 
 Completed:
 
@@ -11,9 +13,14 @@ Completed:
 - Implemented initial registration, email verification, sign-in and current-account API and UI.
 - Passed lint, the API and web production compilation, and HTTP smoke checks for all five web routes.
 - Passed an auth controller smoke check with a stubbed account lookup for input validation, unverified and invalid sign-in, and authenticated profile access.
+- Pushed the Phase 1 baseline to GitHub main in commit `78368b2`.
+- Started P2-01 and P2-02. The workspace displays student, employer or institution content from the signed-in account. Institution applicants can submit one application and check its status.
+- Passed the API compile, web production build and lint. An HTTP smoke check using stubbed MongoDB model calls covered authentication, role restrictions, private summaries, input validation, ownership and duplicate submissions.
+- Implemented the P2-02 administrator review queue, dedicated account bootstrap, applicant decision feedback and an atomic audit history for each status change.
+- Passed API compilation, web build and lint. Review HTTP smoke checks with stubbed MongoDB operations covered authorization, allowed transitions, conflicting decisions and applicant visibility.
 
 Currently working on: None.
 
-Next action: Run registration and email delivery against live development services and implement server-side sessions with rotation and revocation.
+Next action: Begin P2-03 institution memberships, issuer invitations and institution-scoped permissions. Wallet linking, refresh rotation, server-side logout and password recovery remain open from Phase 1.
 
-Blockers / unresolved decisions: Docker and a running MongoDB instance are unavailable on this machine. End-to-end registration and email delivery remain unverified.
+Blockers / unresolved decisions: Live MongoDB and SMTP verification remains open for registration, email delivery, administrator bootstrap and institution application persistence.

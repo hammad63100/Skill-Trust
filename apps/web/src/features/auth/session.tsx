@@ -24,7 +24,7 @@ export async function api<T>(route: string, options?: RequestInit): Promise<T> {
   const origin = process.env.NEXT_PUBLIC_API_ORIGIN ?? "http://localhost:3001";
   let response: Response;
   try {
-    response = await fetch(`${origin}/api/v1/auth/${route}`, {
+    response = await fetch(`${origin}/api/v1/${route}`, {
       ...options,
       cache: "no-store",
     });
@@ -42,6 +42,12 @@ export async function api<T>(route: string, options?: RequestInit): Promise<T> {
   }
   if (response.status === 204) return undefined as T;
   return response.json() as Promise<T>;
+}
+
+export function authorized(token: string, options?: RequestInit): RequestInit {
+  const headers = new Headers(options?.headers);
+  headers.set("Authorization", `Bearer ${token}`);
+  return { ...options, headers };
 }
 
 export function post(

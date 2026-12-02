@@ -2,6 +2,24 @@
 
 SkillChain is a credential issuance and verification platform. The first implementation slice covers account registration, email verification, sign-in and a protected workspace preview.
 
+Institution applicants can submit an application and track its status from the workspace. New applications enter pending review. Platform administrators can start review, approve or reject applications, and suspend approved institutions. Every transition records the reviewer, reason and timestamp. Administrative approval precedes blockchain registration.
+
+## Administrator setup
+
+With the database running and `.env` configured, create a dedicated administrator account from the repository root. Use an email address controlled by the intended administrator and a unique password of at least 16 characters.
+
+```powershell
+$env:SKILLCHAIN_ADMIN_EMAIL = Read-Host "Administrator email"
+$env:SKILLCHAIN_ADMIN_PASSWORD = Read-Host "Administrator password" -MaskInput
+try {
+  pnpm --filter @skillchain/api bootstrap:admin
+} finally {
+  Remove-Item Env:SKILLCHAIN_ADMIN_EMAIL, Env:SKILLCHAIN_ADMIN_PASSWORD
+}
+```
+
+Sign in with that account to open the review queue. The command creates a separate privileged account and fails if the email already exists.
+
 ## Local setup
 
 Use Node.js 24.15 or later, pnpm 10.24, MongoDB and an SMTP server. The Compose file provides MongoDB and Mailpit for local development. You can also point the configuration at existing services.

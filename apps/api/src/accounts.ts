@@ -9,6 +9,7 @@ import {
 } from "class-validator";
 
 const accountTypes = ["student", "institution", "employer"] as const;
+const storedAccountTypes = [...accountTypes, "platform_admin"] as const;
 type AccountType = (typeof accountTypes)[number];
 
 export const Account = model(
@@ -18,7 +19,7 @@ export const Account = model(
       name: { type: String, required: true },
       email: { type: String, required: true, unique: true },
       passwordHash: { type: String, required: true },
-      accountType: { type: String, enum: accountTypes, required: true },
+      accountType: { type: String, enum: storedAccountTypes, required: true },
       emailVerified: { type: Boolean, default: false },
       suspended: { type: Boolean, default: false },
       verificationHash: { type: String, index: true },

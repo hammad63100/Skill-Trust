@@ -18,6 +18,11 @@ import { connect, connection } from "mongoose";
 import { Account } from "./accounts";
 import { AuthController } from "./auth";
 import { CONFIG, loadConfig } from "./config";
+import {
+  ApplicationReviewController,
+  InstitutionApplication,
+  InstitutionsController,
+} from "./institutions";
 
 @Controller("health")
 class HealthController {
@@ -45,6 +50,7 @@ class ApiErrors implements ExceptionFilter {
       401: "UNAUTHORIZED",
       403: "FORBIDDEN",
       404: "NOT_FOUND",
+      409: "CONFLICT",
       429: "RATE_LIMIT_EXCEEDED",
       503: "SERVICE_UNAVAILABLE",
     };
@@ -73,7 +79,12 @@ async function bootstrap() {
       JwtModule.register({ secret: config.jwtKey }),
       ThrottlerModule.forRoot([{ ttl: 60_000, limit: 20 }]),
     ],
-    controllers: [AuthController, HealthController],
+    controllers: [
+      AuthController,
+      HealthController,
+      InstitutionsController,
+      ApplicationReviewController,
+    ],
     providers: [
       { provide: CONFIG, useValue: config },
       { provide: APP_GUARD, useClass: ThrottlerGuard },
@@ -82,7 +93,7 @@ async function bootstrap() {
   class AppModule {}
 
   await connect(config.mongoUri, { serverSelectionTimeoutMS: 5000 });
-  await Account.init();
+  await Promise.all([Account.init(), InstitutionApplication.init()]);
   const app = await NestFactory.create(AppModule);
   app.enableCors({ origin: config.origin });
   app.setGlobalPrefix("api/v1");
