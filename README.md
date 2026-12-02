@@ -28,6 +28,10 @@ After administrative approval, the institution applicant can open **Issuer manag
 
 Approved institutions can create templates from their dashboard, choose a credential type and optional fields, and add skill tags. Save changes as a new draft version, then approve the specific version you want to use. Earlier versions retain their original definitions and approval status. An approved version displays blockchain registration as pending.
 
+## Student and employer workspaces
+
+Students can open **My credentials** and browse the public institution directory while credential issuance is in development. Employers can save private business information from their dashboard. The public **Institutions** page lists institutions that have passed administrative review and shows their name, type, country and website.
+
 ## Local setup
 
 Use Node.js 24.15 or later, pnpm 10.24, MongoDB and an SMTP server. The Compose file provides MongoDB and Mailpit for local development. You can also point the configuration at existing services.

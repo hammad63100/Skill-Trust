@@ -22,7 +22,10 @@ export default function RootLayout({
             </span>
             Skill Trust
           </Link>
-          <Link href="/login">Sign in</Link>
+          <nav className="site-nav" aria-label="Main navigation">
+            <Link href="/institutions">Institutions</Link>
+            <Link href="/login">Sign in</Link>
+          </nav>
         </header>
         <SessionProvider>{children}</SessionProvider>
       </body>

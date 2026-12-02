@@ -60,6 +60,12 @@ class ReviewListQuery {
   before?: string;
 }
 
+class DirectoryQuery {
+  @Matches(/^[a-f0-9]{24}$/)
+  @IsOptional()
+  before?: string;
+}
+
 class ReviewInput {
   @IsIn(reviewStatuses)
   status!: keyof typeof reviewTransitions;
@@ -251,6 +257,28 @@ export class ApplicationReviewController {
 @Controller("institutions")
 export class InstitutionsController {
   constructor(private readonly jwt: JwtService) {}
+
+  @Get("directory")
+  @Header("Cache-Control", "no-store")
+  async directory(@Query() query: DirectoryQuery) {
+    const records = await InstitutionApplication.find({
+      status: "APPROVED",
+      ...(query.before ? { _id: { $lt: query.before } } : {}),
+    })
+      .sort({ _id: -1 })
+      .limit(21)
+      .select("name website country institutionType");
+    return {
+      institutions: records.slice(0, 20).map((record) => ({
+        id: record.id,
+        name: record.name,
+        website: record.website,
+        country: record.country,
+        institutionType: record.institutionType,
+      })),
+      nextCursor: records.length > 20 ? records[19].id : null,
+    };
+  }
 
   private async applicantId(authorization?: string) {
     const account = await authenticatedAccount(this.jwt, authorization);

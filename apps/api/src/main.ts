@@ -18,6 +18,7 @@ import { connect, connection } from "mongoose";
 import { Account } from "./accounts";
 import { AuthController } from "./auth";
 import { CONFIG, loadConfig } from "./config";
+import { EmployerProfile, EmployerProfileController } from "./employers";
 import {
   ApplicationReviewController,
   InstitutionApplication,
@@ -93,6 +94,7 @@ async function bootstrap() {
       IssuerManagementController,
       IssuerMembershipController,
       CredentialTemplatesController,
+      EmployerProfileController,
     ],
     providers: [
       { provide: CONFIG, useValue: config },
@@ -107,6 +109,7 @@ async function bootstrap() {
     InstitutionApplication.init(),
     IssuerMembership.init(),
     CredentialTemplate.init(),
+    EmployerProfile.init(),
   ]);
   const app = await NestFactory.create(AppModule);
   app.enableCors({ origin: config.origin });

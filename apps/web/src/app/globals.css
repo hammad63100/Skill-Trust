@@ -50,6 +50,25 @@ a:hover {
   font-weight: 700;
   color: var(--ink);
 }
+.site-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: clamp(0.6rem, 3vw, 1.5rem);
+}
+.directory-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: 1rem;
+}
+.directory-grid .workspace-card {
+  overflow-wrap: anywhere;
+}
+.directory-link {
+  display: inline-flex;
+  align-items: center;
+}
 .brand-mark {
   background: var(--blue);
   color: white;

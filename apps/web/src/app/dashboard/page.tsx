@@ -6,6 +6,8 @@ import { api, authorized, useSession } from "../../features/auth/session";
 import { InstitutionOnboarding } from "../../features/institutions/onboarding";
 import { ReviewQueue } from "../../features/institutions/review-queue";
 import { IssuerMemberships } from "../../features/institutions/issuers";
+import { StudentCredentialList } from "../../features/students/credential-list";
+import { EmployerProfile } from "../../features/employers/profile";
 
 type Profile = {
   name: string;
@@ -75,23 +77,9 @@ function Workspace({ token, signOut }: { token: string; signOut: () => void }) {
       {profile?.accountType === "platform_admin" && (
         <ReviewQueue token={token} />
       )}
-      {profile?.accountType === "student" && (
-        <section className="workspace-card">
-          <h2>My credentials</h2>
-          <p>
-            Credentials will appear here when institutions can issue them
-            through Skill Trust.
-          </p>
-        </section>
-      )}
+      {profile?.accountType === "student" && <StudentCredentialList />}
       {profile?.accountType === "employer" && (
-        <section className="workspace-card">
-          <h2>Credential verification</h2>
-          <p>
-            Candidate verification and reports are planned for the release
-            phase.
-          </p>
-        </section>
+        <EmployerProfile token={token} email={profile.email} />
       )}
       {profile && profile.accountType !== "platform_admin" && (
         <IssuerMemberships token={token} />
