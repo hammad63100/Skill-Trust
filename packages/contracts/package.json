@@ -1,0 +1,10 @@
+{
+  "name": "@skill-trust/contracts",
+  "private": true,
+  "scripts": {
+    "build": "solcjs --abi -o dist contracts/interfaces/IIssuerRegistry.sol contracts/interfaces/ISchemaRegistry.sol contracts/interfaces/ICredentialRegistry.sol"
+  },
+  "devDependencies": {
+    "solc": "0.8.30"
+  }
+}

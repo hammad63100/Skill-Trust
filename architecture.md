@@ -114,6 +114,8 @@ Index owner/date, institution/status/date and credential ID. Deduplicate chain e
 
 ## Credential integrity and privacy
 
+The implementation contract for formats, registry interfaces and testnet configuration is in the [blockchain integration specification](docs/blockchain-spec.md).
+
 1. Validate against an approved immutable schema. Normalize dates to UTC ISO strings; explicitly define optional fields and numeric representations.
 2. Freeze a versioned JSON payload containing opaque ID, schema version, issuer and institution references, recipient reference, claims, dates and a random 32-byte salt.
 3. Canonicalize with RFC 8785 JSON canonicalization; compute `keccak256(UTF8(canonicalPayload))`. Publish shared test vectors so API and verification agree.

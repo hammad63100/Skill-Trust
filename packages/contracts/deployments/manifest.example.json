@@ -1,0 +1,11 @@
+{
+  "manifestVersion": 1,
+  "network": "local",
+  "chainId": 31337,
+  "confirmations": 1,
+  "registries": {
+    "issuer": { "address": null, "deploymentBlock": null },
+    "schema": { "address": null, "deploymentBlock": null },
+    "credential": { "address": null, "deploymentBlock": null }
+  }
+}

@@ -22,9 +22,10 @@ Completed:
 - Implemented P2-03 issuer invitations, verified-account acceptance, institution-scoped permission updates and removal, and explicit pending blockchain authorization. API compilation, the web build, lint and HTTP smoke checks with stubbed MongoDB queries passed.
 - Implemented P2-04 credential templates with immutable definitions, skill tags, version history and approval per version. API compilation, the web build, lint and HTTP smoke checks with stubbed MongoDB queries passed.
 - Implemented P2-05 student credential-list empty state, private employer profiles and the public institution directory. API compilation, the web build, lint and HTTP smoke checks with stubbed MongoDB queries passed.
+- Implemented P2-06 credential payload validation and canonical hashing, independently generated hash vectors, registry interfaces, transaction state transitions and deployment manifest validation. Shared package tests, Solidity ABI compilation and lint passed.
 
 Currently working on: None.
 
-Next action: Begin P2-06 canonical payload and hash vectors, contract interfaces, transaction states and deployment configuration. Wallet linking, refresh rotation, server-side logout and password recovery remain open from Phase 1.
+Next action: Begin P2-07 repeatable tests for tenant isolation, application transitions, invitation permissions and template immutability. Wallet linking, refresh rotation, server-side logout and password recovery remain open from Phase 1.
 
 Blockers / unresolved decisions: Live MongoDB and SMTP verification remains open for registration, email delivery, administrator bootstrap, institution applications, issuer memberships, credential templates and employer profiles.

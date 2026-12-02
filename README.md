@@ -56,7 +56,10 @@ The current workspace uses a 15-minute access token held in browser memory. Relo
 pnpm lint
 pnpm typecheck
 pnpm build
+pnpm --filter @skill-trust/shared test
 ```
+
+The build compiles the Solidity interfaces to ABIs and builds the shared TypeScript package. The shared tests cover credential hash vectors, transaction state transitions and deployment manifest validation. See the [blockchain integration specification](docs/blockchain-spec.md) for formats and configuration.
 
 ## Implementation plan
 
