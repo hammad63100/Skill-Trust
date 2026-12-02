@@ -6,6 +6,7 @@
     "build": "tsc",
     "start": "node --env-file-if-exists=../../.env dist/main.js",
     "typecheck": "tsc --noEmit",
+    "test:phase2": "pnpm build && node --test test/phase2.test.mjs",
     "bootstrap:admin": "node --env-file-if-exists=../../.env -r ts-node/register src/bootstrap-admin.ts"
   },
   "dependencies": {

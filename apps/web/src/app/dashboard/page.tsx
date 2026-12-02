@@ -36,6 +36,8 @@ export default function Dashboard() {
 function Workspace({ token, signOut }: { token: string; signOut: () => void }) {
   const [profile, setProfile] = useState<Profile>();
   const [error, setError] = useState("");
+  const [retry, setRetry] = useState(0);
+  const [workspace, setWorkspace] = useState<"account" | "issuer">("account");
   useEffect(() => {
     const controller = new AbortController();
     api<Profile>("auth/me", authorized(token, { signal: controller.signal }))
@@ -46,14 +48,19 @@ function Workspace({ token, signOut }: { token: string; signOut: () => void }) {
         if (!controller.signal.aborted) setError(failure.message);
       });
     return () => controller.abort();
-  }, [token]);
+  }, [token, retry]);
+
+  const title = profile && workspaceNames[profile.accountType];
+  const isIssuerWorkspace = workspace === "issuer";
 
   return (
     <main className="workspace">
       <div className="workspace-heading">
         <div>
           <h1>
-            {profile ? workspaceNames[profile.accountType] : "Your workspace"}
+            {isIssuerWorkspace
+              ? "Issuer workspace"
+              : (title ?? "Your workspace")}
           </h1>
           {profile && (
             <p>
@@ -66,24 +73,58 @@ function Workspace({ token, signOut }: { token: string; signOut: () => void }) {
         </button>
       </div>
       {error && (
-        <p className="error" role="alert">
-          {error}
-        </p>
+        <div>
+          <p className="error" role="alert">
+            {error}
+          </p>
+          <button
+            type="button"
+            className="text-action"
+            onClick={() => {
+              setError("");
+              setRetry((value) => value + 1);
+            }}
+          >
+            Try again
+          </button>
+        </div>
       )}
       {!profile && !error && <p role="status">Loading your account…</p>}
-      {profile?.accountType === "institution" && (
+      {profile && profile.accountType !== "platform_admin" && (
+        <nav className="workspace-switch" aria-label="Switch workspace">
+          <button
+            type="button"
+            aria-pressed={!isIssuerWorkspace}
+            onClick={() => setWorkspace("account")}
+          >
+            {title}
+          </button>
+          <button
+            type="button"
+            aria-pressed={isIssuerWorkspace}
+            onClick={() => setWorkspace("issuer")}
+          >
+            Issuer workspace
+          </button>
+        </nav>
+      )}
+      {!isIssuerWorkspace && profile?.accountType === "institution" && (
         <InstitutionOnboarding token={token} />
       )}
       {profile?.accountType === "platform_admin" && (
         <ReviewQueue token={token} />
       )}
-      {profile?.accountType === "student" && <StudentCredentialList />}
-      {profile?.accountType === "employer" && (
+      {!isIssuerWorkspace && profile?.accountType === "student" && (
+        <StudentCredentialList />
+      )}
+      {!isIssuerWorkspace && profile?.accountType === "employer" && (
         <EmployerProfile token={token} email={profile.email} />
       )}
-      {profile && profile.accountType !== "platform_admin" && (
-        <IssuerMemberships token={token} />
-      )}
+      {isIssuerWorkspace &&
+        profile &&
+        profile.accountType !== "platform_admin" && (
+          <IssuerMemberships token={token} />
+        )}
     </main>
   );
 }

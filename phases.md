@@ -27,6 +27,8 @@ Work serially through dependencies. A phase ends when its exit criteria pass, no
 
 ## Phase 2 — Dashboards, institution setup and templates
 
+**Status:** Complete. The [Phase 2 HTTP integration suite](apps/api/test/phase2.test.mjs) passed against local MongoDB.
+
 **Outcome:** each role has a useful dashboard backed by API data; approved institutions can manage issuers and versioned templates.
 
 | Task | Work | Depends on |

@@ -165,6 +165,25 @@ textarea {
 .workspace-heading p {
   overflow-wrap: anywhere;
 }
+.workspace-switch {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1.25rem;
+}
+.workspace-switch button {
+  min-height: 44px;
+  padding: 0.4rem 0.8rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 0.5rem;
+  color: var(--blue);
+  cursor: pointer;
+}
+.workspace-switch button[aria-pressed="true"] {
+  background: #eff6ff;
+  border-color: var(--blue);
+  font-weight: 600;
+}
 .workspace-card {
   background: white;
   border: 1px solid #cbd5e1;

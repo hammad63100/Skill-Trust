@@ -22,7 +22,7 @@ Sign in with that account to open the review queue. The command creates a separa
 
 ## Issuer invitations
 
-After administrative approval, the institution applicant can open **Issuer management** on the dashboard, enter an issuer’s email, and choose planned issuance or revocation permissions. The recipient signs in to a verified account with that email and accepts from **Issuer invitations and memberships** within seven days. Institutions can edit permissions, cancel an invitation, or remove an issuer. Accepted memberships show blockchain authorization as pending until the chain integration is available.
+After administrative approval, the institution applicant can open **Issuer management** on the dashboard, enter an issuer’s email, and choose planned issuance or revocation permissions. The recipient signs in to a verified account with that email, switches to **Issuer workspace**, and accepts within seven days. Issuers with multiple memberships can switch between institutions there. Institutions can edit permissions, cancel an invitation, or remove an issuer. Accepted memberships show blockchain authorization as pending until the chain integration is available.
 
 ## Credential templates
 
@@ -60,6 +60,14 @@ pnpm --filter @skill-trust/shared test
 ```
 
 The build compiles the Solidity interfaces to ABIs and builds the shared TypeScript package. The shared tests cover credential hash vectors, transaction state transitions and deployment manifest validation. See the [blockchain integration specification](docs/blockchain-spec.md) for formats and configuration.
+
+Run the Phase 2 HTTP integration suite with a local MongoDB instance running:
+
+```powershell
+pnpm --filter @skill-trust/api test:phase2
+```
+
+The suite defaults to MongoDB on port 27017 and creates a temporary database with a unique name. Use `TEST_MONGODB_URI` to specify a different local port or replica set. The suite covers application review, concurrent decisions, issuer membership isolation and immutable template versions. It seeds verified test accounts and does not require an SMTP server.
 
 ## Implementation plan
 

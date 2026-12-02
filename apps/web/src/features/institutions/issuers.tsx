@@ -240,6 +240,7 @@ export function IssuerMemberships({ token }: { token: string }) {
   const [actionError, setActionError] = useState("");
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
+  const [selected, setSelected] = useState("");
 
   async function accept(id: string) {
     setActionError("");
@@ -263,6 +264,8 @@ export function IssuerMemberships({ token }: { token: string }) {
     }
   }
 
+  const memberships = data?.memberships ?? [];
+  const focus = memberships.find((membership) => membership.id === selected);
   return (
     <section className="workspace-card issuer-workspace">
       <h2>Issuer invitations and memberships</h2>
@@ -276,7 +279,23 @@ export function IssuerMemberships({ token }: { token: string }) {
       {data?.memberships.length === 0 && (
         <p>No issuer invitations or memberships.</p>
       )}
-      {data?.memberships.map((member) => (
+      {memberships.length > 1 && (
+        <label>
+          Institution
+          <select
+            value={focus?.id ?? ""}
+            onChange={(event) => setSelected(event.target.value)}
+          >
+            <option value="">All institutions</option>
+            {memberships.map((membership) => (
+              <option key={membership.id} value={membership.id}>
+                {membership.institution}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
+      {(focus ? [focus] : memberships).map((member) => (
         <article className="review-card" key={member.id}>
           <h3>{member.institution}</h3>
           <p>
