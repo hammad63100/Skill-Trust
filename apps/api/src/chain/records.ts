@@ -7,6 +7,7 @@ const kinds = [
   "PERMISSIONS",
   "SCHEMA",
   "ISSUE",
+  "REVOKE",
 ] as const;
 export type IntentKind = (typeof kinds)[number];
 export function opaqueId() {
@@ -87,6 +88,8 @@ export const ChainIntent = model(
       recipient: { type: Schema.Types.ObjectId, immutable: true },
       credentialId: { type: String, immutable: true },
       credentialPayload: { type: String, immutable: true },
+      targetCredentialId: { type: String, immutable: true },
+      revocationReason: { type: String, immutable: true },
       notificationSentAt: Date,
       notificationRetryAt: Date,
       notificationLease: String,
@@ -100,6 +103,7 @@ export const ChainIntent = model(
     .index({ network: 1, callKey: 1 })
     .index({ network: 1, state: 1, candidateHash: 1 })
     .index({ network: 1, recipient: 1, state: 1 })
+    .index({ network: 1, targetCredentialId: 1, state: 1 })
     .index({ credentialId: 1 }, { unique: true, sparse: true }),
 );
 

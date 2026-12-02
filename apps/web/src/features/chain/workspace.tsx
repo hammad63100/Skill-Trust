@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { api, authorized, post } from "../auth/session";
+import { credentialFrom } from "../verification/result";
 
 type Wallet = {
   request: (options: {
@@ -16,6 +17,7 @@ type WalletStatus = {
 };
 type Transaction = { chainId: number; from: string; to: string; data: string };
 type Intent = {
+  confirmation?: { title: string; credentialId: string; reason: string };
   id: string;
   kind: string;
   state: string;
@@ -44,11 +46,18 @@ type Template = {
   optionalFields: string[];
 };
 const actionNames: Record<string, string> = {
+  REVOKE: "Revoke credential",
   REGISTER: "Register institution",
   SUSPEND: "Suspend institution",
   PERMISSIONS: "Set issuer permissions",
   SCHEMA: "Register template version",
   ISSUE: "Issue credential",
+};
+const revocationReasons: Record<string, string> = {
+  ISSUED_IN_ERROR: "Issued in error",
+  INCORRECT_DETAILS: "Incorrect details",
+  REQUIREMENTS_NOT_MET: "Requirements not met",
+  OTHER: "Other",
 };
 const statusNames: Record<string, string> = {
   READY: "Ready",
@@ -253,6 +262,23 @@ export function BlockchainWorkspace({
     );
   }
 
+  function prepareRevocation(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget);
+    void run(async () => {
+      const credentialId = credentialFrom(String(form.get("credential")));
+      if (!credentialId)
+        throw new Error("Enter a credential ID or verification URL.");
+      const body = { credentialId, reason: String(form.get("reason")) };
+      setPrepared(
+        await api<Intent>(
+          "chain/revocations",
+          authorized(token, post({ ...body, requestId: requestId(body) })),
+        ),
+      );
+    });
+  }
+
   function preview(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const fields = new FormData(event.currentTarget);
@@ -311,7 +337,9 @@ export function BlockchainWorkspace({
   if (wallet && !wallet.enabled) return null;
   const template = templates.find((item) => item.id === selected);
   const history = intents.filter((item) =>
-    mode === "issuance" ? item.kind === "ISSUE" : item.kind !== "ISSUE",
+    mode === "issuance"
+      ? item.kind === "ISSUE" || item.kind === "REVOKE"
+      : item.kind !== "ISSUE",
   );
   const indexed = history.find((item) => item.id === prepared?.id);
   const canSend =
@@ -453,9 +481,55 @@ export function BlockchainWorkspace({
               </button>
             </form>
           )}
+          <details className="review-card">
+            <summary>Revoke a credential</summary>
+            <p>
+              Only an authorized revoker can prepare this action. Confirmed
+              revocation is permanent.
+            </p>
+            <form className="review-form" onSubmit={prepareRevocation}>
+              <label>
+                Credential ID or verification URL
+                <input name="credential" required maxLength={512} />
+              </label>
+              <label>
+                Reason
+                <select name="reason" defaultValue="" required>
+                  <option value="" disabled>
+                    Choose a reason
+                  </option>
+                  {Object.entries(revocationReasons).map(([value, label]) => (
+                    <option key={value} value={value}>
+                      {label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <button className="button" disabled={busy}>
+                Review revocation
+              </button>
+            </form>
+          </details>
           {prepared && (
             <article className="review-card">
               <h3>{actionNames[prepared.kind]}</h3>
+              {prepared.confirmation && (
+                <div>
+                  <p>
+                    <strong>{prepared.confirmation.title}</strong>
+                  </p>
+                  <p>
+                    <code>{prepared.confirmation.credentialId}</code>
+                  </p>
+                  <p>
+                    Reason: {revocationReasons[prepared.confirmation.reason]}
+                  </p>
+                  <p>
+                    After confirmation, this credential will be permanently
+                    revoked.
+                  </p>
+                </div>
+              )}
               {prepared.preview && (
                 <dl>
                   <dt>Credential</dt>
@@ -477,7 +551,9 @@ export function BlockchainWorkspace({
                   disabled={busy}
                   onClick={() => void run(() => send(prepared))}
                 >
-                  Review and sign in wallet
+                  {prepared.kind === "REVOKE"
+                    ? "Confirm revocation in wallet"
+                    : "Review and sign in wallet"}
                 </button>
               ) : (
                 <p>

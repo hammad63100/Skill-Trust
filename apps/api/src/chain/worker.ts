@@ -279,7 +279,7 @@ export class ChainWorker implements OnModuleInit, OnModuleDestroy {
     const key = this.service.configured().key;
     const ready = await ChainIntent.find({
       network: key,
-      kind: "ISSUE",
+      kind: { $in: ["ISSUE", "REVOKE"] },
       state: "CONFIRMED",
       notificationSentAt: { $exists: false },
       $or: [
@@ -310,11 +310,13 @@ export class ChainWorker implements OnModuleInit, OnModuleDestroy {
       );
       if (!record) continue;
       try {
-        const verificationUrl = new URL(
-          `/verify/${record.credentialId}`,
-          this.config.origin,
-        ).href;
-        if (!(await Certificate.exists({ intent: record._id }))) {
+        const target = record.credentialId ?? record.targetCredentialId;
+        const verificationUrl = new URL(`/verify/${target}`, this.config.origin)
+          .href;
+        if (
+          record.kind === "ISSUE" &&
+          !(await Certificate.exists({ intent: record._id }))
+        ) {
           const institution = await InstitutionApplication.findById(
             record.institution,
           ).select("name");
@@ -342,13 +344,27 @@ export class ChainWorker implements OnModuleInit, OnModuleDestroy {
             notificationLease: lease,
           }))
         ) {
-          const payload = readPayload(record);
+          const issue =
+            record.kind === "ISSUE"
+              ? record
+              : await ChainIntent.findOne({
+                  network: key,
+                  credentialId: target,
+                  kind: "ISSUE",
+                });
+          if (!issue) throw new Error("Credential for notification not found.");
+          const payload = readPayload(issue);
+          const revoked = record.kind === "REVOKE";
           await this.mail.sendMail({
             from: this.config.smtpFrom,
             to: recipient.email,
             messageId: `<credential-${record.id}@skill-trust.test>`,
-            subject: "A credential is ready in Skill Trust",
-            text: `${payload.claims.title} was issued on ${payload.issuedAt.slice(0, 10)}. Credential ID: ${record.credentialId}. Sign in at ${new URL("/dashboard", this.config.origin).href} to view and download it.`,
+            subject: revoked
+              ? "A credential was revoked in Skill Trust"
+              : "A credential is ready in Skill Trust",
+            text: revoked
+              ? `${payload.claims.title} was revoked. Credential ID: ${target}. Check its current status at ${verificationUrl}.`
+              : `${payload.claims.title} was issued on ${payload.issuedAt.slice(0, 10)}. Credential ID: ${target}. Sign in at ${new URL("/dashboard", this.config.origin).href} to view and download it.`,
           });
         }
         await ChainIntent.updateOne(

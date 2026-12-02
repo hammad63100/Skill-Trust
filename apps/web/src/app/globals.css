@@ -69,6 +69,45 @@ a:hover {
   display: inline-flex;
   align-items: center;
 }
+.verification-result {
+  margin-block: 1rem;
+  overflow-wrap: anywhere;
+}
+.verification-result dl {
+  display: grid;
+  gap: 0.25rem;
+  margin-block: 0.8rem;
+}
+.verification-result dt {
+  font-weight: 650;
+  color: var(--ink);
+}
+.verification-result dd {
+  margin-bottom: 0.45rem;
+}
+.verification-status {
+  font-weight: 700;
+  padding: 0.35rem 0.65rem;
+  display: inline-block;
+  border-radius: 0.4rem;
+  background: #eff6ff;
+  color: #1e3a8a;
+  margin-bottom: 0.5rem;
+}
+.verification-status[data-result="VALID"] {
+  background: #dcfce7;
+  color: #14532d;
+}
+.verification-status[data-result="REVOKED"],
+.verification-status[data-result="INVALID"] {
+  background: #fee2e2;
+  color: #991b1b;
+}
+.verification-status[data-result="EXPIRED"],
+.verification-status[data-result="PENDING"] {
+  background: #fef3c7;
+  color: #78350f;
+}
 .brand-mark {
   background: var(--blue);
   color: white;

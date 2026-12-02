@@ -23,6 +23,7 @@ export default function RootLayout({
             Skill Trust
           </Link>
           <nav className="site-nav" aria-label="Main navigation">
+            <Link href="/verify">Verify</Link>
             <Link href="/institutions">Institutions</Link>
             <Link href="/login">Sign in</Link>
           </nav>

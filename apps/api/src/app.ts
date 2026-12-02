@@ -32,6 +32,22 @@ import { ChainService } from "./chain/service";
 import { ChainTransactionsController } from "./chain/transactions";
 import { ChainWalletController } from "./chain/wallet";
 import { ChainWorker } from "./chain/worker";
+import { EmployerReportsController, VerificationReport } from "./chain/reports";
+import { RevocationController } from "./chain/revocation";
+import {
+  CredentialShare,
+  CredentialSharesController,
+  SharingService,
+} from "./chain/shares";
+import {
+  PublicVerificationController,
+  VerificationService,
+} from "./chain/verification";
+import {
+  observeHttp,
+  OperationalEvent,
+  OperationsController,
+} from "./operations";
 import { EmployerProfile, EmployerProfileController } from "./employers";
 import {
   ApplicationReviewController,
@@ -115,12 +131,19 @@ export async function createApp(
       GovernanceController,
       ChainTransactionsController,
       ChainWalletController,
+      PublicVerificationController,
+      CredentialSharesController,
+      RevocationController,
+      EmployerReportsController,
+      OperationsController,
     ],
     providers: [
       { provide: CONFIG, useValue: config },
       { provide: APP_GUARD, useClass: ThrottlerGuard },
       ChainService,
       ChainWorker,
+      VerificationService,
+      SharingService,
     ],
   })
   class AppModule {}
@@ -141,8 +164,12 @@ export async function createApp(
     ChainIntent.init(),
     ChainCheckpoint.init(),
     Certificate.init(),
+    CredentialShare.init(),
+    VerificationReport.init(),
+    OperationalEvent.init(),
   ]);
   const app = await NestFactory.create(AppModule);
+  app.use(observeHttp(config.auditRetentionDays ?? 30));
   app.enableCors({ origin: config.origin });
   app.setGlobalPrefix("api/v1");
   app.useGlobalPipes(

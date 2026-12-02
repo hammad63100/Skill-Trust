@@ -34,6 +34,14 @@ export function loadConfig() {
       "Configure both CHAIN_RPC_URL and CHAIN_DEPLOYMENT_MANIFEST.",
     );
   }
+  const auditRetentionDays = Number(process.env.AUDIT_RETENTION_DAYS ?? "30");
+  if (
+    !Number.isInteger(auditRetentionDays) ||
+    auditRetentionDays < 1 ||
+    auditRetentionDays > 365
+  ) {
+    throw new Error("AUDIT_RETENTION_DAYS must be between 1 and 365.");
+  }
   return {
     port: positivePort("API_PORT", 3001),
     mongoUri,
@@ -51,6 +59,7 @@ export function loadConfig() {
             worker: process.env.CHAIN_WORKER_ENABLED !== "false",
           }
         : undefined,
+    auditRetentionDays,
   };
 }
 

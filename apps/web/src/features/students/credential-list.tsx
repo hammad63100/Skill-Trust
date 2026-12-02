@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { api, apiResponse, authorized } from "../auth/session";
+import { ShareControls } from "./shares";
 
 type Credential = {
   id: string;
@@ -181,6 +182,10 @@ export function StudentCredentialList({ token }: { token: string }) {
             token={token}
             key={credential.transactionHash}
           />
+          <ShareControls token={token} credentialId={credential.id} />
+          <Link className="text-action" href={`/verify/${credential.id}`}>
+            Check public status
+          </Link>
           <div className="review-actions">
             {credential.documentReady ? (
               <button

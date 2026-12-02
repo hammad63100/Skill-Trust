@@ -9,7 +9,7 @@ export function intentView(record: Intent, chainId: number) {
     kind: record.kind,
     state: record.state,
     transactionHash: record.transactionHash ?? record.candidateHash ?? null,
-    credentialId: record.credentialId ?? null,
+    credentialId: record.credentialId ?? record.targetCredentialId ?? null,
     createdAt: record.createdAt.toISOString(),
     transaction: {
       chainId,
@@ -35,6 +35,8 @@ export async function saveIntent(
     recipient?: Types.ObjectId;
     credentialId?: string;
     credentialPayload?: string;
+    targetCredentialId?: string;
+    revocationReason?: string;
   },
 ) {
   const chain = await service.ready();

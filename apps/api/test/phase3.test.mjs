@@ -17,6 +17,7 @@ import { Account } from "../dist/accounts.js";
 import { createApp } from "../dist/app.js";
 import { ChainIntent, ChainCheckpoint } from "../dist/chain/records.js";
 import { ChainWorker } from "../dist/chain/worker.js";
+import { CredentialShare } from "../dist/chain/shares.js";
 import { hashPassword } from "../dist/password.js";
 
 const listen = (server) =>
@@ -36,7 +37,7 @@ const loopback = (raw, protocol) => {
 };
 
 test(
-  "local chain issuance survives disconnect, replacement, RPC loss and restart",
+  "credential lifecycle verifies, shares, reports and revokes through live local services",
   { timeout: 90_000 },
   async (t) => {
     const mongoUri = loopback(
@@ -301,7 +302,7 @@ test(
         credentialType: "course-completion",
         description: "",
         skills: ["TypeScript"],
-        optionalFields: [],
+        optionalFields: ["expiryDate"],
       },
     );
     await call(
@@ -320,6 +321,9 @@ test(
     assert.equal(templates[0].id, template.id);
 
     const issuance = {
+      expiresOn: new Date(Date.now() + 86400_000 * 3)
+        .toISOString()
+        .slice(0, 10),
       templateVersionId: template.id,
       recipientEmail: student.email,
       requestId: randomUUID(),
@@ -503,5 +507,161 @@ test(
         .length,
       1,
     );
+
+    const target = prepared.credentialId;
+    const verification = `/verification/${target}`;
+    const sharing = `/credential-shares/${target}`;
+    const reports = "/employers/me/reports";
+    const employer = await user("employer", "Demo Employer");
+    const otherEmployer = await user("employer", "Other Employer");
+    const good = await call(200, "GET", verification);
+    assert.equal(good.status, "VALID");
+    assert.equal(good.transactionHash, replay.hash);
+    assert.equal(good.title, "TypeScript Foundations");
+    assert.ok(!JSON.stringify(good).includes("Credential Student"));
+    assert.equal(
+      (await call(200, "GET", "/verification/" + "0x" + "99".repeat(32)))
+        .status,
+      "NOT_FOUND",
+    );
+    assert.equal(
+      (await call(200, "GET", "/verification/" + failed.credentialId)).status,
+      "INVALID",
+    );
+
+    const samples = [];
+    for (let count = 0; count < 5; count++) {
+      const start = globalThis.performance.now();
+      assert.equal((await call(200, "GET", verification)).status, "VALID");
+      samples.push(Math.round(globalThis.performance.now() - start));
+    }
+    samples.sort((a, b) => a - b);
+    t.diagnostic(
+      `Sequential local verification samples (ms): ${samples.join(", ")}`,
+    );
+    assert.ok(
+      samples.at(-1) < 3000,
+      "All five local verification requests meet the planned 3 s target",
+    );
+
+    t.mock.timers.enable({
+      apis: ["Date"],
+      now: new Date(`${issuance.expiresOn}T00:00:01.000Z`),
+    });
+    try {
+      assert.equal((await call(200, "GET", verification)).status, "EXPIRED");
+    } finally {
+      t.mock.timers.reset();
+    }
+
+    const tampered = JSON.parse(draft.credentialPayload);
+    tampered.claims.recipientName = "Synthetic tampered recipient";
+    await ChainIntent.collection.updateOne(
+      { _id: draft._id },
+      { $set: { credentialPayload: JSON.stringify(tampered) } },
+    );
+    const invalid = await call(200, "GET", verification);
+    assert.equal(invalid.status, "INVALID");
+    assert.ok(!JSON.stringify(invalid).includes(tampered.claims.recipientName));
+    await ChainIntent.collection.updateOne(
+      { _id: draft._id },
+      { $set: { credentialPayload: draft.credentialPayload } },
+    );
+    offline = true;
+    await call(503, "GET", verification);
+    offline = false;
+
+    await call(404, "POST", `${sharing}/create`, outsider, {
+      fields: ["recipientName"],
+      hours: 1,
+    });
+    const consent = await call(201, "POST", `${sharing}/create`, student, {
+      fields: ["recipientName"],
+      hours: 1,
+    });
+    const resolved = await call(
+      200,
+      "POST",
+      "/credential-shares/resolve",
+      undefined,
+      { token: consent.token },
+    );
+    assert.deepEqual(resolved.details, { recipientName: "Credential Student" });
+    assert.equal(resolved.result.status, "VALID");
+    const report = await call(201, "POST", reports, employer, {
+      credentialId: target,
+      consentToken: consent.token,
+    });
+    assert.equal(report.snapshot.status, "VALID");
+    assert.ok(!JSON.stringify(report).includes("Credential Student"));
+    assert.deepEqual(await call(200, "GET", reports, otherEmployer), {
+      reports: [],
+    });
+    await call(404, "GET", `${reports}/${report.id}/pdf`, otherEmployer);
+    const reportPdf = await call(
+      200,
+      "GET",
+      `${reports}/${report.id}/pdf`,
+      employer,
+      undefined,
+      true,
+    );
+    assert.equal(reportPdf.headers.get("content-type"), "application/pdf");
+    assert.equal(
+      Buffer.from((await reportPdf.arrayBuffer()).slice(0, 4)).toString(
+        "ascii",
+      ),
+      "%PDF",
+    );
+    await call(204, "DELETE", `${sharing}/${consent.share.id}`, student);
+    await call(404, "POST", "/credential-shares/resolve", undefined, {
+      token: consent.token,
+    });
+    const expired = await call(201, "POST", `${sharing}/create`, student, {
+      fields: ["skills"],
+      hours: 1,
+    });
+    await CredentialShare.findByIdAndUpdate(expired.share.id, {
+      expiresAt: new Date(Date.now() - 5000),
+    });
+    await call(404, "POST", "/credential-shares/resolve", undefined, {
+      token: expired.token,
+    });
+
+    const revoke = {
+      credentialId: target,
+      reason: "ISSUED_IN_ERROR",
+      requestId: randomUUID(),
+    };
+    await call(404, "POST", "/chain/revocations", issuer, revoke);
+    const revocation = await call(
+      201,
+      "POST",
+      "/chain/revocations",
+      institution,
+      revoke,
+    );
+    const revoked = await institutionWallet.sendTransaction({
+      to: revocation.transaction.to,
+      data: revocation.transaction.data,
+    });
+    await revoked.wait();
+    assert.equal((await call(200, "GET", verification)).status, "PENDING");
+    await mine();
+    assert.equal((await call(200, "GET", verification)).status, "REVOKED");
+    assert.ok(mail.includes("A credential was revoked in Skill Trust"));
+    assert.equal(
+      (await call(201, "POST", reports, employer, { credentialId: target }))
+        .snapshot.status,
+      "REVOKED",
+    );
+    await call(403, "GET", "/admin/operations", employer);
+    const operations = await call(200, "GET", "/admin/operations", actor);
+    assert.ok(
+      operations.transactions.some(
+        (item) => item.kind === "REVOKE" && item.state === "CONFIRMED",
+      ),
+    );
+    assert.ok(operations.audit.some((item) => item.action === "APPROVED"));
   },
 );

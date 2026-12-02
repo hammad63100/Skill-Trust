@@ -8,6 +8,8 @@ import { ReviewQueue } from "../../features/institutions/review-queue";
 import { IssuerMemberships } from "../../features/institutions/issuers";
 import { StudentCredentialList } from "../../features/students/credential-list";
 import { EmployerProfile } from "../../features/employers/profile";
+import { EmployerReports } from "../../features/employers/reports";
+import { OperationsDashboard } from "../../features/operations/dashboard";
 import { BlockchainWorkspace } from "../../features/chain/workspace";
 
 type Profile = {
@@ -113,7 +115,10 @@ function Workspace({ token, signOut }: { token: string; signOut: () => void }) {
         <InstitutionOnboarding token={token} />
       )}
       {profile?.accountType === "platform_admin" && (
-        <ReviewQueue token={token} />
+        <>
+          <ReviewQueue token={token} />
+          <OperationsDashboard token={token} />
+        </>
       )}
       {!isIssuerWorkspace &&
         (profile?.accountType === "platform_admin" ||
@@ -128,7 +133,10 @@ function Workspace({ token, signOut }: { token: string; signOut: () => void }) {
         <StudentCredentialList token={token} />
       )}
       {!isIssuerWorkspace && profile?.accountType === "employer" && (
-        <EmployerProfile token={token} email={profile.email} />
+        <>
+          <EmployerProfile token={token} email={profile.email} />
+          <EmployerReports token={token} />
+        </>
       )}
       {isIssuerWorkspace &&
         profile &&

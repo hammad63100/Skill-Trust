@@ -1,4 +1,6 @@
 import { notFound } from "next/navigation";
+import Link from "next/link";
+import { PublicCheck } from "../../../features/verification/public-check";
 
 export default async function VerificationPage({
   params,
@@ -6,17 +8,14 @@ export default async function VerificationPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  if (!/^0x[0-9a-f]{64}$/.test(id)) notFound();
+  if (!/^0x[0-9a-f]{64}$/i.test(id)) notFound();
   return (
     <main className="workspace">
-      <section className="workspace-card">
-        <h1>Credential verification</h1>
-        <p>Credential ID</p>
-        <p className="review-card">
-          <code>{id}</code>
-        </p>
-        <p>Public verification is scheduled for the next phase.</p>
-      </section>
+      <h1>Credential verification</h1>
+      <PublicCheck key={id} id={id.toLowerCase()} />
+      <p>
+        <Link href="/verify">Verify another credential</Link>
+      </p>
     </main>
   );
 }
