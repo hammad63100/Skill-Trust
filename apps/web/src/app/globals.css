@@ -229,6 +229,32 @@ textarea {
   flex-wrap: wrap;
   gap: 1rem;
 }
+.issuer-section,
+.issuer-workspace {
+  margin-top: 1.5rem;
+}
+.issuer-section h3 {
+  color: var(--ink);
+  font-size: 1.125rem;
+  font-weight: 650;
+}
+.issuer-permissions {
+  display: grid;
+  gap: 0.25rem;
+}
+.issuer-permissions legend {
+  font-weight: 600;
+}
+.issuer-permissions label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.issuer-permissions input {
+  width: auto;
+  min-height: 1rem;
+  accent-color: var(--blue);
+}
 @media (max-width: 640px) {
   .application-form {
     grid-template-columns: 1fr;

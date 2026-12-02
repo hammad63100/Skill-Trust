@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 import { api, authorized, post } from "../auth/session";
+import { IssuerRoster } from "./issuers";
 
 const statusLabels = {
   PENDING: "Pending review",
@@ -173,6 +174,7 @@ export function InstitutionOnboarding({ token }: { token: string }) {
           </div>
         </form>
       )}
+      {application?.status === "APPROVED" && <IssuerRoster token={token} />}
     </section>
   );
 }

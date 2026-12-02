@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { api, authorized, useSession } from "../../features/auth/session";
 import { InstitutionOnboarding } from "../../features/institutions/onboarding";
 import { ReviewQueue } from "../../features/institutions/review-queue";
+import { IssuerMemberships } from "../../features/institutions/issuers";
 
 type Profile = {
   name: string;
@@ -91,6 +92,9 @@ function Workspace({ token, signOut }: { token: string; signOut: () => void }) {
             phase.
           </p>
         </section>
+      )}
+      {profile && profile.accountType !== "platform_admin" && (
+        <IssuerMemberships token={token} />
       )}
     </main>
   );

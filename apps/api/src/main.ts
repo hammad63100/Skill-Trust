@@ -23,6 +23,11 @@ import {
   InstitutionApplication,
   InstitutionsController,
 } from "./institutions";
+import {
+  IssuerManagementController,
+  IssuerMembership,
+  IssuerMembershipController,
+} from "./issuers";
 
 @Controller("health")
 class HealthController {
@@ -84,6 +89,8 @@ async function bootstrap() {
       HealthController,
       InstitutionsController,
       ApplicationReviewController,
+      IssuerManagementController,
+      IssuerMembershipController,
     ],
     providers: [
       { provide: CONFIG, useValue: config },
@@ -93,7 +100,11 @@ async function bootstrap() {
   class AppModule {}
 
   await connect(config.mongoUri, { serverSelectionTimeoutMS: 5000 });
-  await Promise.all([Account.init(), InstitutionApplication.init()]);
+  await Promise.all([
+    Account.init(),
+    InstitutionApplication.init(),
+    IssuerMembership.init(),
+  ]);
   const app = await NestFactory.create(AppModule);
   app.enableCors({ origin: config.origin });
   app.setGlobalPrefix("api/v1");
