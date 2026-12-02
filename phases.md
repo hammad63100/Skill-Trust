@@ -1,4 +1,4 @@
-# SkillChain — Four-Phase Delivery Plan
+# Skill Trust — Four-Phase Delivery Plan
 
 ## Delivery strategy
 

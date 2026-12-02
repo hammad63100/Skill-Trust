@@ -1,4 +1,4 @@
-# SkillChain — Design System and Interface Plan
+# Skill Trust — Design System and Interface Plan
 
 ## Visual direction
 

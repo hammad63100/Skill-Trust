@@ -39,7 +39,7 @@ export default function VerifyEmailPage() {
         </p>
       ) : (
         <>
-          <p>Confirm this email address for your SkillChain account.</p>
+          <p>Confirm this email address for your Skill Trust account.</p>
           {error && (
             <p className="error" role="alert">
               {error}

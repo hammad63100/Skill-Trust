@@ -1,4 +1,4 @@
-# SkillChain — Project Requirements Document
+# Skill Trust — Project Requirements Document
 
 Version: 1.0 · Status: implementation planning · Initial release: Ethereum Sepolia testnet
 
@@ -8,7 +8,7 @@ Build a responsive web platform where approved institutions issue digital creden
 
 Blockchain proves that an authorized issuer registered a particular credential commitment. It does not prove academic quality or real-world competence.
 
-This document reorganizes the supplied SkillChain PRD into an executable MVP. `architecture.md` defines implementation, `Rules.md` defines engineering constraints, `phases.md` defines delivery gates, and `design.md` defines the interface.
+This document reorganizes the supplied Skill Trust PRD into an executable MVP. `architecture.md` defines implementation, `Rules.md` defines engineering constraints, `phases.md` defines delivery gates, and `design.md` defines the interface.
 
 ## Target users
 

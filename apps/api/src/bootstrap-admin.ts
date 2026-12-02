@@ -5,8 +5,8 @@ import { loadConfig } from "./config";
 import { hashPassword } from "./password";
 
 async function createAdmin() {
-  const email = process.env.SKILLCHAIN_ADMIN_EMAIL?.trim().toLowerCase();
-  const password = process.env.SKILLCHAIN_ADMIN_PASSWORD;
+  const email = process.env.SKILL_TRUST_ADMIN_EMAIL?.trim().toLowerCase();
+  const password = process.env.SKILL_TRUST_ADMIN_PASSWORD;
   if (
     !email ||
     !isEmail(email) ||

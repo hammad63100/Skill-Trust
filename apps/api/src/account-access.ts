@@ -2,7 +2,7 @@ import { UnauthorizedException } from "@nestjs/common";
 import { JwtService } from "@nestjs/jwt";
 import { Account } from "./accounts";
 
-export const jwtScope = { issuer: "skillchain", audience: "skillchain-web" };
+export const jwtScope = { issuer: "skill-trust", audience: "skill-trust-web" };
 
 export async function authenticatedAccount(
   jwt: JwtService,

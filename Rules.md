@@ -1,4 +1,4 @@
-# SkillChain — Engineering Rules
+# Skill Trust — Engineering Rules
 
 ## What to use
 

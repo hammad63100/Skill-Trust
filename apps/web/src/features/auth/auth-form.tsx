@@ -103,7 +103,7 @@ export function AuthForm({ registration = false }: { registration?: boolean }) {
           </>
         ) : (
           <>
-            New to SkillChain? <Link href="/register">Create an account</Link>
+            New to Skill Trust? <Link href="/register">Create an account</Link>
           </>
         )}
       </p>

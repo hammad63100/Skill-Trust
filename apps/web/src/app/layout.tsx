@@ -5,7 +5,7 @@ import "./globals.css";
 import { SessionProvider } from "../features/auth/session";
 
 export const metadata: Metadata = {
-  title: "SkillChain",
+  title: "Skill Trust",
   description: "Issue, manage and verify digital credentials.",
 };
 
@@ -20,7 +20,7 @@ export default function RootLayout({
             <span className="brand-mark" aria-hidden="true">
               S
             </span>
-            SkillChain
+            Skill Trust
           </Link>
           <Link href="/login">Sign in</Link>
         </header>

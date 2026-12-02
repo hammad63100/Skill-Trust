@@ -1,5 +1,5 @@
 {
-  "name": "skillchain",
+  "name": "skill-trust",
   "private": true,
   "packageManager": "pnpm@10.24.0",
   "engines": {
@@ -9,7 +9,7 @@
     "dev": "pnpm -r --parallel dev",
     "build": "pnpm -r build",
     "typecheck": "pnpm -r typecheck",
-    "lint": "pnpm exec eslint . && pnpm --filter @skillchain/web lint",
+    "lint": "pnpm exec eslint . && pnpm --filter @skill-trust/web lint",
     "format": "prettier --write package.json pnpm-workspace.yaml tsconfig.base.json eslint.config.mjs apps infra README.md memory.md"
   },
   "devDependencies": {

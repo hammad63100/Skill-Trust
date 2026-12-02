@@ -112,7 +112,7 @@ async function bootstrap() {
 bootstrap().catch(async (error: unknown) => {
   const kind = error instanceof Error ? error.name : "UnknownError";
   console.error(
-    `SkillChain API startup failed (${kind}). Check environment variables and MongoDB availability.`,
+    `Skill Trust API startup failed (${kind}). Check environment variables and MongoDB availability.`,
   );
   await connection.close().catch(() => undefined);
   process.exitCode = 1;

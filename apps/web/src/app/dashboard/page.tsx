@@ -79,7 +79,7 @@ function Workspace({ token, signOut }: { token: string; signOut: () => void }) {
           <h2>My credentials</h2>
           <p>
             Credentials will appear here when institutions can issue them
-            through SkillChain.
+            through Skill Trust.
           </p>
         </section>
       )}

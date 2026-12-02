@@ -18,6 +18,7 @@ Completed:
 - Passed the API compile, web production build and lint. An HTTP smoke check using stubbed MongoDB model calls covered authentication, role restrictions, private summaries, input validation, ownership and duplicate submissions.
 - Implemented the P2-02 administrator review queue, dedicated account bootstrap, applicant decision feedback and an atomic audit history for each status change.
 - Passed API compilation, web build and lint. Review HTTP smoke checks with stubbed MongoDB operations covered authorization, allowed transitions, conflicting decisions and applicant visibility.
+- Renamed the project to Skill Trust across the web app, API, workspace packages, default configuration and documentation.
 
 Currently working on: None.
 

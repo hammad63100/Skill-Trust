@@ -1,4 +1,4 @@
-# SkillChain — App Flow and Architecture
+# Skill Trust — App Flow and Architecture
 
 ## Architecture
 
@@ -41,7 +41,7 @@ After login, load memberships from the API and select the appropriate workspace.
 ## Folder and file structure
 
 ```text
-skillchain/
+skill-trust/
   prd.md
   architecture.md
   Rules.md

@@ -34,7 +34,7 @@ export function loadConfig() {
     jwtKey: createHash("sha256").update(secret).digest(),
     smtpHost: process.env.SMTP_HOST ?? "127.0.0.1",
     smtpPort: positivePort("SMTP_PORT", 1025),
-    smtpFrom: process.env.SMTP_FROM ?? "SkillChain <no-reply@skillchain.test>",
+    smtpFrom: process.env.SMTP_FROM ?? "Skill Trust <no-reply@skill-trust.test>",
   };
 }
 

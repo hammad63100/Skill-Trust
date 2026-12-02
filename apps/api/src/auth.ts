@@ -88,7 +88,7 @@ export class AuthController {
           await this.mail.sendMail({
             from: this.config.smtpFrom,
             to: email,
-            subject: "Verify your SkillChain email",
+            subject: "Verify your Skill Trust email",
             text: `Open this link within one hour to verify your email: ${url}`,
           });
         } catch {

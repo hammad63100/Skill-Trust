@@ -6,7 +6,7 @@ export default function Home() {
       <div>
         <h1>Credentials you can trust.</h1>
         <p>
-          SkillChain is a workspace for students, institutions and employers to
+          Skill Trust is a workspace for students, institutions and employers to
           manage and verify digital credentials.
         </p>
         <Link className="button" href="/register">

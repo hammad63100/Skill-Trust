@@ -1,5 +1,5 @@
 {
-  "name": "@skillchain/web",
+  "name": "@skill-trust/web",
   "private": true,
   "scripts": {
     "dev": "next dev",
