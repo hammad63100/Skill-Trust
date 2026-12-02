@@ -4,7 +4,7 @@ Last updated: 2026-12-02
 
 Current phase: Phase 2 — Dashboards and institution setup. Phase 1 account security work remains open.
 
-Publishing workflow: Commit and push completed, verified tasks to the project's GitHub repository.
+Publishing workflow: Use descriptive commit messages and push completed, verified tasks to the project's GitHub repository.
 
 Completed:
 
@@ -20,9 +20,10 @@ Completed:
 - Passed API compilation, web build and lint. Review HTTP smoke checks with stubbed MongoDB operations covered authorization, allowed transitions, conflicting decisions and applicant visibility.
 - Renamed the project to Skill Trust across the web app, API, workspace packages, default configuration and documentation.
 - Implemented P2-03 issuer invitations, verified-account acceptance, institution-scoped permission updates and removal, and explicit pending blockchain authorization. API compilation, the web build, lint and HTTP smoke checks with stubbed MongoDB queries passed.
+- Implemented P2-04 credential templates with immutable definitions, skill tags, version history and approval per version. API compilation, the web build, lint and HTTP smoke checks with stubbed MongoDB queries passed.
 
 Currently working on: None.
 
-Next action: Begin P2-04 credential templates, immutable versions, approval and skill tags. Wallet linking, refresh rotation, server-side logout and password recovery remain open from Phase 1.
+Next action: Begin P2-05 student credential-list shell, employer profile and public institution directory. Wallet linking, refresh rotation, server-side logout and password recovery remain open from Phase 1.
 
-Blockers / unresolved decisions: Live MongoDB and SMTP verification remains open for registration, email delivery, administrator bootstrap, institution application persistence and issuer memberships.
+Blockers / unresolved decisions: Live MongoDB and SMTP verification remains open for registration, email delivery, administrator bootstrap, institution applications, issuer memberships and credential templates.

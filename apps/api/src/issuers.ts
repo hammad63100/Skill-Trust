@@ -26,6 +26,7 @@ import {
 } from "class-validator";
 import { model, Schema } from "mongoose";
 import { authenticatedAccount } from "./account-access";
+import { requireApprovedInstitution } from "./institution-access";
 import { InstitutionApplication } from "./institutions";
 
 const permissions = ["ISSUE_CREDENTIAL", "REVOKE_CREDENTIAL"] as const;
@@ -96,27 +97,13 @@ function checkId(id: string) {
 export class IssuerManagementController {
   constructor(private readonly jwt: JwtService) {}
 
-  private async approvedInstitution(authorization?: string) {
-    const account = await authenticatedAccount(this.jwt, authorization);
-    if (account.accountType !== "institution")
-      throw new ForbiddenException(
-        "An institution applicant account is required.",
-      );
-    const institution = await InstitutionApplication.findOne({
-      applicant: account._id,
-      status: "APPROVED",
-    }).select("_id");
-    if (!institution)
-      throw new ForbiddenException(
-        "Institution approval is required to manage issuers.",
-      );
-    return { institution: institution._id, account };
-  }
-
   @Get()
   @Header("Cache-Control", "no-store")
   async list(@Headers("authorization") authorization?: string) {
-    const { institution } = await this.approvedInstitution(authorization);
+    const { institution } = await requireApprovedInstitution(
+      this.jwt,
+      authorization,
+    );
     const records = await IssuerMembership.find({ institution }).sort({
       email: 1,
     });
@@ -129,8 +116,10 @@ export class IssuerManagementController {
     @Body() input: InviteIssuerInput,
     @Headers("authorization") authorization?: string,
   ) {
-    const { institution, account } =
-      await this.approvedInstitution(authorization);
+    const { institution, account } = await requireApprovedInstitution(
+      this.jwt,
+      authorization,
+    );
     if (input.email === account.email)
       throw new ConflictException(
         "Use a different verified account for the issuer.",
@@ -172,7 +161,10 @@ export class IssuerManagementController {
     @Body() input: IssuerPermissionsInput,
     @Headers("authorization") authorization?: string,
   ) {
-    const { institution } = await this.approvedInstitution(authorization);
+    const { institution } = await requireApprovedInstitution(
+      this.jwt,
+      authorization,
+    );
     checkId(id);
     const record = await IssuerMembership.findOneAndUpdate(
       {
@@ -197,7 +189,10 @@ export class IssuerManagementController {
     @Param("id") id: string,
     @Headers("authorization") authorization?: string,
   ) {
-    const { institution } = await this.approvedInstitution(authorization);
+    const { institution } = await requireApprovedInstitution(
+      this.jwt,
+      authorization,
+    );
     checkId(id);
     const result = await IssuerMembership.updateOne(
       { _id: id, institution },

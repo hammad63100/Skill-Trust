@@ -24,6 +24,10 @@ Sign in with that account to open the review queue. The command creates a separa
 
 After administrative approval, the institution applicant can open **Issuer management** on the dashboard, enter an issuer’s email, and choose planned issuance or revocation permissions. The recipient signs in to a verified account with that email and accepts from **Issuer invitations and memberships** within seven days. Institutions can edit permissions, cancel an invitation, or remove an issuer. Accepted memberships show blockchain authorization as pending until the chain integration is available.
 
+## Credential templates
+
+Approved institutions can create templates from their dashboard, choose a credential type and optional fields, and add skill tags. Save changes as a new draft version, then approve the specific version you want to use. Earlier versions retain their original definitions and approval status. An approved version displays blockchain registration as pending.
+
 ## Local setup
 
 Use Node.js 24.15 or later, pnpm 10.24, MongoDB and an SMTP server. The Compose file provides MongoDB and Mailpit for local development. You can also point the configuration at existing services.

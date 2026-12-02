@@ -3,6 +3,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { api, authorized, post } from "../auth/session";
 import { IssuerRoster } from "./issuers";
+import { CredentialTemplates } from "./templates";
 
 const statusLabels = {
   PENDING: "Pending review",
@@ -175,6 +176,9 @@ export function InstitutionOnboarding({ token }: { token: string }) {
         </form>
       )}
       {application?.status === "APPROVED" && <IssuerRoster token={token} />}
+      {application?.status === "APPROVED" && (
+        <CredentialTemplates token={token} />
+      )}
     </section>
   );
 }

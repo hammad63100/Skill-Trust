@@ -28,6 +28,7 @@ import {
   IssuerMembership,
   IssuerMembershipController,
 } from "./issuers";
+import { CredentialTemplate, CredentialTemplatesController } from "./templates";
 
 @Controller("health")
 class HealthController {
@@ -91,6 +92,7 @@ async function bootstrap() {
       ApplicationReviewController,
       IssuerManagementController,
       IssuerMembershipController,
+      CredentialTemplatesController,
     ],
     providers: [
       { provide: CONFIG, useValue: config },
@@ -104,6 +106,7 @@ async function bootstrap() {
     Account.init(),
     InstitutionApplication.init(),
     IssuerMembership.init(),
+    CredentialTemplate.init(),
   ]);
   const app = await NestFactory.create(AppModule);
   app.enableCors({ origin: config.origin });
